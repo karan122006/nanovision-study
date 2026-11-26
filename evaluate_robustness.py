@@ -49,6 +49,27 @@ def load_classifier(path: str):
 
 
 @torch.no_grad()
+def predict_logits(model, imgs: np.ndarray, device, batch: int = 500) -> torch.Tensor:
+    return torch.cat([model(images_to_tensor(imgs[i:i + batch], device)).float().cpu()
+                      for i in range(0, len(imgs), batch)])
+
+
+def fit_temperature(logits: torch.Tensor, y: torch.Tensor) -> float:
+    """Temperature scaling (Guo et al., 2017): one scalar T minimising NLL."""
+    t = torch.zeros(1, requires_grad=True)
+    opt = torch.optim.LBFGS([t], lr=0.5, max_iter=200)
+
+    def closure():
+        opt.zero_grad()
+        loss = F.cross_entropy(logits / t.exp(), y)
+        loss.backward()
+        return loss
+
+    opt.step(closure)
+    return float(t.exp())
+
+
+@torch.no_grad()
 def predict(model, imgs: np.ndarray, device, batch: int = 500) -> torch.Tensor:
     out = []
     for i in range(0, len(imgs), batch):
@@ -76,6 +97,9 @@ def main() -> None:
     p.add_argument("--corruptions", nargs="+", default=list(CORRUPTIONS), choices=CORRUPTIONS)
     p.add_argument("--device", default=None)
     p.add_argument("--seed", type=int, default=0, help="Seed for the corruption noise")
+    p.add_argument("--calibrate", action="store_true",
+                   help="Temperature scaling: fit T on even-indexed test images, "
+                        "report ECE before/after on odd-indexed ones (and on corruptions)")
     args = p.parse_args()
 
     labels = args.labels or [Path(c).parent.name or Path(c).stem for c in args.ckpt]
@@ -91,18 +115,37 @@ def main() -> None:
 
     per_ckpt: list[dict] = [{"label": l, "ckpt": c, "clean": None, "corrupt": {}} for l, c, _ in models]
     print(f"Evaluating {len(models)} checkpoint(s) on {len(imgs)} test images, device {device}")
+    fit_idx, rep_idx = torch.arange(0, len(y), 2), torch.arange(1, len(y), 2)
+    temps = {}
     for j, (l, c, m) in enumerate(models):
-        probs = predict(m, imgs, device)
+        logits = predict_logits(m, imgs, device)
+        probs = F.softmax(logits, -1)
         per_ckpt[j]["clean"] = score(probs, y)
+        per_ckpt[j]["mean_confidence"] = float(probs.max(1).values.mean() * 100)
+        if args.calibrate:
+            T = fit_temperature(logits[fit_idx], y[fit_idx])
+            temps[j] = T
+            per_ckpt[j]["temperature"] = T
+            per_ckpt[j]["ece_heldout_before"] = score(probs[rep_idx], y[rep_idx])["ece"]
+            per_ckpt[j]["ece_heldout_after"] = score(F.softmax(logits[rep_idx] / T, -1), y[rep_idx])["ece"]
         if j == next(i for i, (l2, _, _) in enumerate(models) if l2 == l):   # first seed per label
             reliability_diagram(probs, y, out / f"reliability_{l}.png", title=f"{l} (clean)")
-        print(f"  {l:<12} clean acc {per_ckpt[j]['clean']['acc']:.2f}%  ECE {per_ckpt[j]['clean']['ece']:.2f}%")
+        msg = (f"  {l:<12} clean acc {per_ckpt[j]['clean']['acc']:.2f}%  "
+               f"mean conf {per_ckpt[j]['mean_confidence']:.1f}%  ECE {per_ckpt[j]['clean']['ece']:.2f}%")
+        if args.calibrate:
+            msg += (f"  | T={temps[j]:.3f}: held-out ECE {per_ckpt[j]['ece_heldout_before']:.2f}% "
+                    f"-> {per_ckpt[j]['ece_heldout_after']:.2f}%")
+        print(msg)
 
     for name in args.corruptions:
         for s in args.severities:
             cimgs = corrupt(imgs, name, s, seed=args.seed + s)     # same images for every model
             for j, (l, c, m) in enumerate(models):
-                per_ckpt[j]["corrupt"][f"{name}/{s}"] = score(predict(m, cimgs, device), y)
+                lg = predict_logits(m, cimgs, device)
+                sc = score(F.softmax(lg, -1), y)
+                if args.calibrate:   # same T, fitted on clean images only
+                    sc["ece_calibrated"] = score(F.softmax(lg[rep_idx] / temps[j], -1), y[rep_idx])["ece"]
+                per_ckpt[j]["corrupt"][f"{name}/{s}"] = sc
         accs = "  ".join(f"{r['label']} {np.mean([r['corrupt'][f'{name}/{s}']['acc'] for s in args.severities]):.1f}"
                          for r in per_ckpt)
         print(f"  {name:<15} mean acc over severities: {accs}")
@@ -112,6 +155,8 @@ def main() -> None:
         cs = list(r["corrupt"].values())
         r["mean_corrupt_acc"] = float(np.mean([v["acc"] for v in cs]))
         r["mean_corrupt_ece"] = float(np.mean([v["ece"] for v in cs]))
+        if args.calibrate:
+            r["mean_corrupt_ece_calibrated"] = float(np.mean([v["ece_calibrated"] for v in cs]))
         r["relative_robustness"] = r["mean_corrupt_acc"] / max(r["clean"]["acc"], 1e-9)
         r["per_corruption_acc"] = {n: float(np.mean([r["corrupt"][f"{n}/{s}"]["acc"] for s in args.severities]))
                                    for n in args.corruptions}
@@ -137,9 +182,15 @@ def main() -> None:
             "clean_nll": ms([r["clean"]["nll"] for r in rs]),
             "mean_corrupt_acc": ms([r["mean_corrupt_acc"] for r in rs]),
             "mean_corrupt_ece": ms([r["mean_corrupt_ece"] for r in rs]),
+            "mean_confidence": ms([r["mean_confidence"] for r in rs]),
             "relative_robustness": ms([r["relative_robustness"] for r in rs]),
             **{f"acc/{n}": ms([r["per_corruption_acc"][n] for r in rs]) for n in args.corruptions},
         }
+        if args.calibrate:
+            agg[l]["temperature"] = ms([r["temperature"] for r in rs])
+            agg[l]["ece_heldout_before"] = ms([r["ece_heldout_before"] for r in rs])
+            agg[l]["ece_heldout_after"] = ms([r["ece_heldout_after"] for r in rs])
+            agg[l]["corrupt_ece_calibrated"] = ms([r["mean_corrupt_ece_calibrated"] for r in rs])
 
     L = list(agg)
     lines = [
@@ -152,15 +203,23 @@ def main() -> None:
         "| Clean accuracy (%) | " + " | ".join(fmt(agg[l]["clean_acc"]) for l in L) + " |",
         "| Mean corrupted accuracy (%) | " + " | ".join(fmt(agg[l]["mean_corrupt_acc"]) for l in L) + " |",
         "| Relative robustness (corrupted / clean) | " + " | ".join(fmt(agg[l]["relative_robustness"], "{:.3f}") for l in L) + " |",
+        "| Mean confidence (%) | " + " | ".join(fmt(agg[l]["mean_confidence"]) for l in L) + " |",
         "| Clean ECE (%) | " + " | ".join(fmt(agg[l]["clean_ece"]) for l in L) + " |",
         "| Corrupted ECE (%) | " + " | ".join(fmt(agg[l]["mean_corrupt_ece"]) for l in L) + " |",
         "| Clean NLL | " + " | ".join(fmt(agg[l]["clean_nll"], "{:.3f}") for l in L) + " |",
-    ] + [
+    ] + ([
+        "| Temperature T (fit on even test images) | " + " | ".join(fmt(agg[l]["temperature"], "{:.3f}") for l in L) + " |",
+        "| Held-out ECE before -> after T (%) | " + " | ".join(
+            fmt(agg[l]["ece_heldout_before"]) + " -> " + fmt(agg[l]["ece_heldout_after"]) for l in L) + " |",
+        "| Corrupted ECE after T (%) | " + " | ".join(fmt(agg[l]["corrupt_ece_calibrated"]) for l in L) + " |",
+    ] if args.calibrate else []) + [
         f"| {n} acc (%) | " + " | ".join(fmt(agg[l][f"acc/{n}"]) for l in L) + " |"
         for n in args.corruptions
-    ] + ["", "Reliability diagrams: " + ", ".join(f"`reliability_{l}.png`" for l in L) + "."]
-    (out / "robustness.md").write_text("\n".join(lines) + "\n")
-    (out / "robustness.json").write_text(json.dumps({"per_checkpoint": per_ckpt, "aggregate": agg}, indent=2))
+    ] + ["", "Mean confidence below accuracy = underconfident; above = overconfident.",
+         "", "Reliability diagrams: " + ", ".join(f"`reliability_{l}.png`" for l in L) + "."]
+    (out / "robustness.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "robustness.json").write_text(
+        json.dumps({"per_checkpoint": per_ckpt, "aggregate": agg}, indent=2), encoding="utf-8")
     print(f"\nWrote {out / 'robustness.md'}")
 
 

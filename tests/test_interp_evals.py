@@ -186,7 +186,21 @@ def test_robustness_cli(tiny_setup):
     out = root / "rob"
     _run([str(ROOT / "evaluate_robustness.py"), "--ckpt", ckpts[0], ckpts[1], ckpts[0],
           "--labels", "x", "y", "x", "--data_dir", str(root / "data"), "--out_dir", str(out),
-          "--device", "cpu", "--severities", "1", "5", "--corruptions", "jpeg", "contrast"], ROOT)
+          "--device", "cpu", "--severities", "1", "5", "--corruptions", "jpeg", "contrast", "--calibrate"], ROOT)
     agg = json.loads((out / "robustness.json").read_text())["aggregate"]
     assert agg["x"]["n_seeds"] == 2 and agg["y"]["n_seeds"] == 1
     assert agg["x"]["clean_acc"][1] == 0.0                          # same ckpt twice: zero std
+
+
+def test_temperature_scaling_fixes_underconfidence():
+    sys.path.insert(0, str(ROOT))
+    from evaluate_robustness import fit_temperature
+    torch.manual_seed(0)
+    y = torch.randint(0, 10, (4000,))
+    sharp = torch.nn.functional.one_hot(y, 10).float() * 6 + torch.randn(4000, 10)
+    soft = sharp / 4.0                                          # same argmax, underconfident
+    T = fit_temperature(soft[:2000], y[:2000])
+    assert T < 1.0
+    before = expected_calibration_error(soft[2000:].softmax(1), y[2000:])
+    after = expected_calibration_error((soft[2000:] / T).softmax(1), y[2000:])
+    assert after < before

@@ -153,7 +153,7 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
         "features": summ, "ablation_most_used": s_top, "ablation_random": s_rand,
         "seconds": round(time.perf_counter() - t0, 1),
     }
-    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     torch.save({"state_dict": sae.state_dict(), "d_in": cfg.d_model,
                 "n_features": n_feat, "k": args.k, "layer": layer}, out / "sae.pt")
     return metrics
@@ -203,7 +203,7 @@ def write_report(results: list[dict], args, path: Path) -> None:
         "few points as noise until repeated with --seed.",
         "", "Feature grids: `<label>/grid_most_used.png`, `<label>/grid_most_selective.png`.",
     ]
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -224,7 +224,7 @@ def main() -> None:
     results = [run_one(c, l, args, tr_imgs, ev_imgs, ev_lab, device)
                for c, l in zip(args.ckpt, labels)]
     out = Path(args.out_dir)
-    (out / "comparison.json").write_text(json.dumps(results, indent=2))
+    (out / "comparison.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     write_report(results, args, out / "comparison.md")
     print(f"\nWrote {out / 'comparison.md'}")
 

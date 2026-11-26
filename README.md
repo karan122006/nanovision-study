@@ -23,6 +23,11 @@ Both models are trained on CIFAR-10 and evaluated with a full metrics suite incl
 > `--optimizer muon` swaps AdamW for Muon; `train_clip.py --loss siglip
 > --lit_ckpt ...` adds SigLIP and LiT. The original recipe is still the
 > default. See [`docs/UPGRADES.md`](docs/UPGRADES.md).
+>
+> **Interpretability + robustness study.** `interp_sae.py` trains sparse
+> autoencoders on a ViT's residual stream and tests features causally by
+> ablation; `evaluate_robustness.py` measures corruption robustness and
+> calibration across seeds. Protocol: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md).
 
 ---
 

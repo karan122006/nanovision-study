@@ -50,6 +50,23 @@ def _get_device() -> torch.device:
     return torch.device("cpu")
 
 
+def _best_metric_so_far(resume_from: str, best_path: Path) -> float:
+    """
+    Best metric to beat after resuming: the max of the resumed checkpoint's
+    recorded best and any existing best-model file. Without this, a resumed
+    run starts from 0 and overwrites a better saved model with its first epoch.
+    """
+    best = 0.0
+    for p in (Path(resume_from), best_path):
+        if p.exists():
+            try:
+                ck = torch.load(p, map_location="cpu", weights_only=False)
+                best = max(best, float(ck.get("metric", 0.0)))
+            except Exception as e:                       # unreadable file: ignore
+                print(f"[warn] could not read {p}: {type(e).__name__}")
+    return best
+
+
 def _try_tensorboard(log_dir: str):
     """Return a SummaryWriter or None if TensorBoard is unavailable."""
     try:
@@ -216,7 +233,10 @@ class ViTTrainer:
     def train(self, resume_from: Optional[str] = None) -> None:
         if resume_from:
             self.epoch = load_checkpoint(resume_from, self.model, self.optimizer)
-            print(f"Resumed from epoch {self.epoch} ({resume_from})")
+            self.best_acc = _best_metric_so_far(
+                resume_from, Path(self.cfg.checkpoint_dir) / "vit_best.pt")
+            print(f"Resumed from epoch {self.epoch} ({resume_from}); "
+                  f"best top-1 so far {self.best_acc:.2f}%")
 
         n_params = self.model.count_params(non_embedding=True)
         print("=" * 70)
@@ -455,7 +475,10 @@ class CLIPTrainer:
     def train(self, resume_from: Optional[str] = None) -> None:
         if resume_from:
             self.epoch = load_checkpoint(resume_from, self.model, self.optimizer)
-            print(f"Resumed from epoch {self.epoch} ({resume_from})")
+            self.best_zs_acc = _best_metric_so_far(
+                resume_from, Path(self.cfg.checkpoint_dir) / "clip_best.pt")
+            print(f"Resumed from epoch {self.epoch} ({resume_from}); "
+                  f"best zero-shot so far {self.best_zs_acc:.2f}%")
 
         counts = self.model.count_params()
         print("=" * 70)

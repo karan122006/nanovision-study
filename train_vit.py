@@ -71,6 +71,15 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--aug",          choices=["standard", "strong"], default=None)
     p.add_argument("--warmup_epochs", type=int,  default=None)
     p.add_argument("--drop_path",    type=float, default=None)
+    # Architecture overrides (one-factor ablations on top of any preset)
+    p.add_argument("--pool",      choices=["cls", "gap", "seqpool"], default=None,
+                   help="Override pooling: [CLS] token, global average, or sequence pooling")
+    p.add_argument("--tokenizer", choices=["patch", "spt", "conv"], default=None,
+                   help="Override tokenizer: plain patches, Shifted Patch Tokenization, or conv stem")
+    p.add_argument("--pos_embed", choices=["learned", "sincos", "none"], default=None,
+                   help="Override position embeddings")
+    p.add_argument("--lsa",       choices=["on", "off"], default=None,
+                   help="Override Locality Self-Attention")
     p.add_argument("--optimizer",    choices=["adamw", "muon"], default=None,
                    help="'muon' = Muon on transformer-block weights + AdamW elsewhere")
     p.add_argument("--muon_lr",      type=float, default=None)
@@ -103,6 +112,13 @@ def main() -> None:
         model_cfg.dropout = args.dropout
     if args.drop_path is not None:
         model_cfg.drop_path = args.drop_path
+    for field, val in (("pool", args.pool), ("tokenizer", args.tokenizer),
+                       ("pos_embed", args.pos_embed)):
+        if val is not None:
+            setattr(model_cfg, field, val)
+    if args.lsa is not None:
+        model_cfg.lsa = args.lsa == "on"
+    model_cfg.__post_init__()          # re-validate after overrides
 
     # Train config
     train_cfg = (TrainConfig.vit_cifar10_modern() if args.recipe == "modern"

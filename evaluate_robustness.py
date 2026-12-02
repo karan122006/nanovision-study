@@ -66,7 +66,7 @@ def fit_temperature(logits: torch.Tensor, y: torch.Tensor) -> float:
         return loss
 
     opt.step(closure)
-    return float(t.exp())
+    return float(t.detach().exp())
 
 
 @torch.no_grad()

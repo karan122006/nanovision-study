@@ -55,3 +55,9 @@ htmlcov/
 .claude-flow/data/
 .claude-flow/logs/
 .claude-flow/sessions/
+
+# Local AI-tool config
+.claude/
+.claude-flow/
+.swarm/
+CLAUDE.md

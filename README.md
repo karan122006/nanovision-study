@@ -9,6 +9,33 @@ A complete, production-grade implementation of two foundational vision models bu
 
 Both models are trained on CIFAR-10 and evaluated with a full metrics suite including per-class accuracy, zero-shot classification, and cross-modal retrieval (R@1/R@5/R@10).
 
+> **Credits.** The base implementation is **NanoVision by Zayaan** (MIT licence,
+> see [`LICENSE`](LICENSE)). This fork by Karan adds a 2026 training study on top
+> of it; everything below this box that is marked *new* is that work.
+
+## New in this fork: what changes inside a small ViT?
+
+A controlled study of a 2.7M-parameter ViT trained from scratch on CIFAR-10,
+asking which change actually matters (architecture, augmentation or
+optimizer) and how it changes the model internally, not only its accuracy.
+
+| Finding | Evidence |
+| --- | --- |
+| **Architecture drives accuracy and makes SAE features causally faithful.** | SPT + LSA, average pooling, sin-cos positions and drop-path take top-1 from 79.71 ± 0.11% to 90.34 ± 0.06% (3 seeds). Ablating a causally effective sparse-autoencoder feature hurts its own preferred class 91% of the time (39/43) vs 44% (17/39) for the original architecture. |
+| **No single part does it; average pooling does nothing for faithfulness.** | One-change-at-a-time ablations, 3 seeds each: sin-cos 65%, SPT + LSA 63%, drop-path 75%, average pooling 37% (original 44%). |
+| **Strong augmentation drives robustness and makes models underconfident.** | +10.5 points under Gaussian noise at equal epochs; ECE rises from ~2% to ~17%; one fitted temperature brings it back to ~1%. 95.07% top-1 with longer training. |
+| **Muon's advantage over AdamW is compute.** | Muon wins at equal epochs (94.31% vs 91.09%), AdamW wins at equal wall-clock time (95.07%). Single seed. |
+
+What was added (all from scratch, still only PyTorch + NumPy + Pillow):
+
+- Opt-in modern recipe: Shifted Patch Tokenization, Locality Self-Attention, average / sequence pooling, 2-D sin-cos positions, CCT conv tokenizer, RandAugment, CutMix, random erasing (`train_vit.py --recipe modern`; one-factor flags `--pool`, `--tokenizer`, `--pos_embed`, `--lsa`). See [`docs/UPGRADES.md`](docs/UPGRADES.md).
+- Muon optimizer ([`nanovision/training/muon.py`](nanovision/training/muon.py)), SigLIP loss and LiT for the CLIP model.
+- TopK sparse-autoencoder interpretability study with causal feature ablations ([`interp_sae.py`](interp_sae.py), [`nanovision/interp/`](nanovision/interp/)), pooled across seeds by [`aggregate_interp.py`](aggregate_interp.py).
+- Robustness and calibration harness: CIFAR-10-C-style corruptions, ECE, reliability diagrams, temperature scaling ([`evaluate_robustness.py`](evaluate_robustness.py)).
+- Resumable seed-replication runner ([`scripts/run_seeds.ps1`](scripts/run_seeds.ps1)) and 216 tests.
+
+Protocol and caveats: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md). Reports: [`reports/`](reports/).
+
 > **Audit disclosure.** This repository underwent a correctness and
 > evaluation-integrity audit (see [`AUDIT.md`](AUDIT.md)) that found and
 > fixed a real retrieval-evaluation bug, a real crash in two entry-point

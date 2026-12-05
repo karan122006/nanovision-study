@@ -79,6 +79,8 @@ def parse_args() -> argparse.Namespace:
                         "checkpoints/vit_best.pt) to lock as the image tower")
     p.add_argument("--optimizer", choices=["adamw", "muon"], default=None)
     p.add_argument("--muon_lr",   type=float, default=None)
+    p.add_argument("--muon_momentum", type=float, default=None)
+    p.add_argument("--adamw_eps", type=float, default=None)
 
     return p.parse_args()
 
@@ -117,6 +119,8 @@ def main() -> None:
         "weight_decay": args.weight_decay,
         "optimizer":    args.optimizer,
         "muon_lr":      args.muon_lr,
+        "muon_momentum": args.muon_momentum,
+        "adamw_eps":    args.adamw_eps,
         "lit_ckpt":     args.lit_ckpt,
         "num_workers":  args.num_workers,
         "checkpoint_dir": args.checkpoint_dir,

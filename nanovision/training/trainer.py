@@ -116,6 +116,8 @@ class ViTTrainer:
             betas=(cfg.beta1, cfg.beta2),
             optimizer=getattr(cfg, "optimizer", "adamw"),
             muon_lr=getattr(cfg, "muon_lr", 0.02),
+            muon_momentum=getattr(cfg, "muon_momentum", 0.95),
+            adamw_eps=getattr(cfg, "adamw_eps", 1e-8),
         )
 
         self.use_amp = cfg.use_amp and self.device.type in ("cuda", "xpu")
@@ -344,6 +346,8 @@ class CLIPTrainer:
             betas=(cfg.beta1, cfg.beta2),
             optimizer=getattr(cfg, "optimizer", "adamw"),
             muon_lr=getattr(cfg, "muon_lr", 0.02),
+            muon_momentum=getattr(cfg, "muon_momentum", 0.95),
+            adamw_eps=getattr(cfg, "adamw_eps", 1e-8),
         )
 
         self.use_amp = cfg.use_amp and self.device.type in ("cuda", "xpu")

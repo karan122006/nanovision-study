@@ -144,6 +144,7 @@ def build_muon_optimizer(
     weight_decay: float = 0.05,
     betas:        tuple[float, float] = (0.9, 0.999),
     momentum:     float = 0.95,
+    adamw_eps:    float = 1e-8,
 ) -> MuonWithAuxAdamW:
     """
     Split `model`'s trainable parameters into:
@@ -174,7 +175,7 @@ def build_muon_optimizer(
         groups.append(dict(params=muon_other, use_muon=True, lr=muon_lr, lr_mult=mult,
                            momentum=momentum, weight_decay=weight_decay, chunks=1))
     groups.append(dict(params=adam_decay, use_muon=False, lr=lr, betas=betas,
-                       weight_decay=weight_decay))
+                       eps=adamw_eps, weight_decay=weight_decay))
     groups.append(dict(params=adam_no_decay, use_muon=False, lr=lr, betas=betas,
-                       weight_decay=0.0))
+                       eps=adamw_eps, weight_decay=0.0))
     return MuonWithAuxAdamW([g for g in groups if g["params"]])

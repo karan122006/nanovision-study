@@ -83,6 +83,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--optimizer",    choices=["adamw", "muon"], default=None,
                    help="'muon' = Muon on transformer-block weights + AdamW elsewhere")
     p.add_argument("--muon_lr",      type=float, default=None)
+    p.add_argument("--muon_momentum", type=float, default=None,
+                   help="Muon Nesterov momentum (default 0.95; Forge V2 uses 0.80)")
+    p.add_argument("--adamw_eps",    type=float, default=None,
+                   help="AdamW epsilon (default 1e-8; Forge V2 uses ~1e-7)")
     p.add_argument("--num_workers",  type=int, default=None,
                    help="DataLoader worker processes (4-8 keeps a GPU fed; default 0)")
     p.add_argument("--amp",          action="store_true",
@@ -136,6 +140,8 @@ def main() -> None:
         "warmup_epochs": args.warmup_epochs,
         "optimizer":    args.optimizer,
         "muon_lr":      args.muon_lr,
+        "muon_momentum": args.muon_momentum,
+        "adamw_eps":    args.adamw_eps,
         "num_workers":  args.num_workers,
         "checkpoint_dir": args.checkpoint_dir,
         "log_dir":        args.log_dir,

@@ -350,6 +350,8 @@ class CLIP(nn.Module):
         betas: tuple[float, float],
         optimizer: str = "adamw",
         muon_lr: float = 0.02,
+        muon_momentum: float = 0.95,
+        adamw_eps: float = 1e-8,
     ) -> torch.optim.Optimizer:
         """
         AdamW with weight decay applied only to 2-D weight matrices
@@ -364,6 +366,7 @@ class CLIP(nn.Module):
             return build_muon_optimizer(
                 self, lr=lr, muon_lr=muon_lr,
                 weight_decay=weight_decay, betas=betas,
+                momentum=muon_momentum, adamw_eps=adamw_eps,
             )
         decay:    list[torch.Tensor] = []
         no_decay: list[torch.Tensor] = []
@@ -383,7 +386,7 @@ class CLIP(nn.Module):
             {"params": decay,    "weight_decay": weight_decay},
             {"params": no_decay, "weight_decay": 0.0},
         ]
-        return torch.optim.AdamW(param_groups, lr=lr, betas=betas)
+        return torch.optim.AdamW(param_groups, lr=lr, betas=betas, eps=adamw_eps)
 
     def __repr__(self) -> str:
         counts = self.count_params()

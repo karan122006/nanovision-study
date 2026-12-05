@@ -251,3 +251,24 @@ def test_modern_train_config():
     assert c.aug == "strong" and c.cutmix_alpha > 0 and c.warmup_epochs == 10
     o = TrainConfig.vit_cifar10()
     assert o.aug == "standard" and o.cutmix_alpha == 0 and o.optimizer == "adamw"
+
+
+# ---- Forge V2 knobs: Muon momentum and AdamW epsilon ----
+
+def test_muon_momentum_and_adamw_eps_plumbed():
+    m = ViT(_small(tokenizer="spt", lsa=True, pool="gap", pos_embed="sincos"))
+    opt = m.configure_optimizer(0.05, 1e-3, (0.9, 0.999), optimizer="muon",
+                                muon_lr=0.02, muon_momentum=0.8, adamw_eps=1e-7)
+    for g in opt.param_groups:
+        if g["use_muon"]:
+            assert g["momentum"] == 0.8
+        else:
+            assert g["eps"] == 1e-7
+    opt = m.configure_optimizer(0.05, 1e-3, (0.9, 0.999), adamw_eps=1e-7)
+    assert all(g["eps"] == 1e-7 for g in opt.param_groups)
+
+
+def test_forge_defaults_unchanged():
+    from nanovision.model.config import TrainConfig
+    cfg = TrainConfig.vit_cifar10_modern()
+    assert cfg.muon_momentum == 0.95 and cfg.adamw_eps == 1e-8

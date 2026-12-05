@@ -407,6 +407,8 @@ class TrainConfig:
     # Optimizer
     optimizer: str = "adamw"       # "adamw" | "muon" (Muon on block weights + AdamW)
     muon_lr:   float = 0.02        # peak Muon lr (scaled by the same cosine schedule)
+    muon_momentum: float = 0.95    # Nesterov momentum for Muon (Forge V2 uses 0.80)
+    adamw_eps: float = 1e-8        # AdamW epsilon (Forge V2 raises to ~1e-7 for embeds/norms)
 
     # CLIP
     lit_ckpt: str | None = None    # ViT checkpoint to lock as the image tower (LiT)

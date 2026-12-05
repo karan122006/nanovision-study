@@ -67,6 +67,17 @@ def _best_metric_so_far(resume_from: str, best_path: Path) -> float:
     return best
 
 
+def distillation_loss(student_logits: torch.Tensor, teacher_logits: torch.Tensor,
+                      temperature: float) -> torch.Tensor:
+    """T^2 * KL(softmax(teacher/T) || softmax(student/T)), batch mean (Hinton et al., 2015)."""
+    t = temperature
+    return F.kl_div(
+        F.log_softmax(student_logits.float() / t, dim=-1),
+        F.log_softmax(teacher_logits.float() / t, dim=-1),
+        reduction="batchmean", log_target=True,
+    ) * (t * t)
+
+
 def _try_tensorboard(log_dir: str):
     """Return a SummaryWriter or None if TensorBoard is unavailable."""
     try:
@@ -132,6 +143,14 @@ class ViTTrainer:
         self.epoch        = 0
         self.best_acc     = 0.0
 
+        self.teacher = None
+        if getattr(cfg, "distill_teacher", None):
+            from nanovision.utils.checkpoint import load_vit_from_checkpoint
+            self.teacher, _, _ = load_vit_from_checkpoint(cfg.distill_teacher)
+            self.teacher.to(self.device).eval().requires_grad_(False)
+            print(f"Distilling from {cfg.distill_teacher} "
+                  f"(alpha={cfg.distill_alpha}, T={cfg.distill_temp})")
+
         Path(cfg.checkpoint_dir).mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------
@@ -184,6 +203,13 @@ class ViTTrainer:
                         logits, labels,
                         label_smoothing=getattr(self.cfg, "label_smoothing", 0.1),
                     )
+
+                if self.teacher is not None:
+                    with torch.no_grad():
+                        teacher_logits = self.teacher(images)
+                    loss = ((1 - self.cfg.distill_alpha) * loss
+                            + self.cfg.distill_alpha * distillation_loss(
+                                logits, teacher_logits, self.cfg.distill_temp))
 
             self.optimizer.zero_grad(set_to_none=True)
             self.scaler.scale(loss).backward()

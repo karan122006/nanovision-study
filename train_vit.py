@@ -90,6 +90,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Muon Nesterov momentum (default 0.95; Forge V2 uses 0.80)")
     p.add_argument("--adamw_eps",    type=float, default=None,
                    help="AdamW epsilon (default 1e-8; Forge V2 uses ~1e-7)")
+    p.add_argument("--teacher",      default=None,
+                   help="Distil from this ViT checkpoint (frozen teacher)")
+    p.add_argument("--distill_alpha", type=float, default=None,
+                   help="Weight of the distillation term (default 0.5)")
+    p.add_argument("--distill_temp", type=float, default=None,
+                   help="Softmax temperature for distillation (default 4)")
     p.add_argument("--num_workers",  type=int, default=None,
                    help="DataLoader worker processes (4-8 keeps a GPU fed; default 0)")
     p.add_argument("--amp",          action="store_true",
@@ -144,6 +150,9 @@ def build_configs(args: argparse.Namespace) -> tuple[ViTConfig, TrainConfig]:
         "muon_lr":      args.muon_lr,
         "muon_momentum": args.muon_momentum,
         "adamw_eps":    args.adamw_eps,
+        "distill_teacher": args.teacher,
+        "distill_alpha": args.distill_alpha,
+        "distill_temp": args.distill_temp,
         "num_workers":  args.num_workers,
         "checkpoint_dir": args.checkpoint_dir,
         "log_dir":        args.log_dir,

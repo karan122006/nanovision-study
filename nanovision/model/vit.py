@@ -247,7 +247,10 @@ class SelfAttention(nn.Module):
 
         if self.lsa:
             attn = (q @ k.transpose(-2, -1)) * self.log_scale.exp()
-            diag = torch.eye(T, dtype=torch.bool, device=x.device)
+            # arange comparison rather than torch.eye(dtype=bool): same mask, but
+            # it exports to ONNX ops every runtime implements (EyeLike on bool does not)
+            idx = torch.arange(T, device=x.device)
+            diag = idx[:, None] == idx[None, :]
             attn = attn.masked_fill(diag, float("-inf"))
             attn = F.softmax(attn, dim=-1)
             attn = self.attn_drop(attn)

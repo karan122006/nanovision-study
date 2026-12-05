@@ -1,0 +1,11 @@
+# Distillation: original-architecture student (tiny: patches, [CLS], learned positions,
+# old augmentation) taught by the best modern ViT. Does a faithful teacher make
+# the student's SAE features faithful without changing the student's architecture?
+recipe: original
+teacher: checkpoints/muon_m090_s42/vit_best.pt
+distill_alpha: 0.5
+distill_temp: 4.0
+device: cuda
+num_workers: 6
+seed: 0
+checkpoint_dir: checkpoints/distill_original_s0

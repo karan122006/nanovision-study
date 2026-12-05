@@ -276,3 +276,33 @@ def test_forge_defaults_unchanged():
     from nanovision.model.config import TrainConfig
     cfg = TrainConfig.vit_cifar10_modern()
     assert cfg.muon_momentum == 0.95 and cfg.adamw_eps == 1e-8
+
+
+# ---- Knowledge distillation ----
+
+def test_distillation_loss_zero_iff_student_matches_teacher():
+    from nanovision.training.trainer import distillation_loss
+    t = torch.randn(8, 10)
+    assert distillation_loss(t.clone(), t, 4.0).abs() < 1e-6
+    assert distillation_loss(torch.randn(8, 10), t, 4.0) > 0
+
+
+def test_trainer_distills_from_teacher(tmp_path):
+    from torch.utils.data import DataLoader, TensorDataset
+
+    from nanovision.model.config import TrainConfig
+    from nanovision.training.trainer import ViTTrainer
+    from nanovision.utils.checkpoint import save_checkpoint
+
+    cfg = _small()
+    teacher = ViT(cfg)
+    opt = torch.optim.AdamW(teacher.parameters())
+    save_checkpoint(tmp_path / "t.pt", teacher, opt, 1, 0.0, cfg, TrainConfig())
+    x, y = torch.randn(16, 3, 32, 32), torch.randint(0, 10, (16,))
+    dl = DataLoader(TensorDataset(x, y), batch_size=8)
+    tc = TrainConfig(max_epochs=1, batch_size=8, mixup_alpha=0.0, use_tensorboard=False,
+                     checkpoint_dir=str(tmp_path / "ck"), distill_teacher=str(tmp_path / "t.pt"))
+    tr = ViTTrainer(ViT(cfg), dl, dl, tc, device=torch.device("cpu"))
+    assert tr.teacher is not None and not any(p.requires_grad for p in tr.teacher.parameters())
+    loss, _ = tr._train_epoch()
+    assert loss == loss and loss > 0

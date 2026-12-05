@@ -1,0 +1,5 @@
+*
+!requirements-serve.txt
+!nanovision/deploy/serve.py
+!exports/*/model.int8.onnx
+!exports/*/export.json

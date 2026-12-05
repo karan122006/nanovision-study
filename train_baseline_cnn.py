@@ -22,8 +22,8 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from nanovision.model.cnn import BaselineCNN, CNNConfig
 from nanovision.data.dataset import create_classification_dataloaders
+from nanovision.model.cnn import BaselineCNN, CNNConfig
 from nanovision.training.scheduler import get_epoch_lr, set_lr
 from nanovision.utils.metrics import accuracy
 from nanovision.utils.seed import set_seed

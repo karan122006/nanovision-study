@@ -14,13 +14,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import os
 import tarfile
 import urllib.request
 from pathlib import Path
 
 from tqdm import tqdm
-
 
 CIFAR10_URL = "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz"
 CIFAR10_MD5 = "c58f30108f718f92721af3b95e74349a"
@@ -78,9 +76,9 @@ def download_cifar10(data_dir: Path) -> None:
 
     print("\nCIFAR-10 ready.")
     print(f"  Location : {batch_dir}")
-    print(f"  Train    : 50,000 images (5 batches x 10,000)")
-    print(f"  Test     :  10,000 images")
-    print(f"  Classes  : 10 (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck)")
+    print("  Train    : 50,000 images (5 batches x 10,000)")
+    print("  Test     :  10,000 images")
+    print("  Classes  : 10 (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck)")
     print("\nNext steps:")
     print("  python train_vit.py   --data_dir data")
     print("  python train_clip.py  --data_dir data")

@@ -17,17 +17,19 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import torch
 import numpy as np
+import torch
 from torch.utils.data import DataLoader
 
-from nanovision.data.dataset import (
-    load_cifar10, CIFAR10CLIPDataset,
-    create_classification_dataloaders, create_clip_dataloaders,
-)
 from nanovision.data.augmentation import cifar10_val_transform
+from nanovision.data.dataset import (
+    CIFAR10CLIPDataset,
+    create_classification_dataloaders,
+    create_clip_dataloaders,
+    load_cifar10,
+)
 from nanovision.retrieval.index import EmbeddingIndex
-from nanovision.utils.checkpoint import load_vit_from_checkpoint, load_clip_from_checkpoint
+from nanovision.utils.checkpoint import load_clip_from_checkpoint, load_vit_from_checkpoint
 from nanovision.utils.metrics import accuracy
 from nanovision.utils.seed import set_seed
 
@@ -113,7 +115,7 @@ def evaluate_vit(ckpt_path: str, data_dir: str, device: torch.device,
 
     preds_np  = np.array(all_preds)
     labels_np = np.array(all_labels)
-    print(f"\n  Per-class accuracy:")
+    print("\n  Per-class accuracy:")
     print(f"  {'Class':<14} {'Correct':>7} {'Total':>7} {'Acc':>8}")
     print(f"  {'-' * 42}")
     for cls_id, cls_name in enumerate(CIFAR10_CLASSES):

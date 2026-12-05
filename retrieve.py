@@ -22,9 +22,9 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from nanovision.model.clip import CLIP
-from nanovision.data.dataset import load_cifar10, CIFAR10CLIPDataset
 from nanovision.data.augmentation import cifar10_val_transform
+from nanovision.data.dataset import CIFAR10CLIPDataset, load_cifar10
+from nanovision.model.clip import CLIP
 from nanovision.retrieval.index import EmbeddingIndex
 from nanovision.utils.checkpoint import load_clip_from_checkpoint
 from nanovision.utils.seed import set_seed

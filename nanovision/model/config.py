@@ -409,6 +409,12 @@ class TrainConfig:
     muon_momentum: float = 0.95    # Nesterov momentum for Muon (Forge V2 uses 0.80)
     adamw_eps: float = 1e-8        # AdamW epsilon (Forge V2 raises to ~1e-7 for embeds/norms)
 
+    # Knowledge distillation (Hinton et al., 2015): a frozen teacher's softened
+    # predictions are mixed into the loss as alpha * T^2 * KL(teacher || student).
+    distill_teacher: str | None = None   # path to a ViT checkpoint, None = off
+    distill_alpha:   float = 0.5
+    distill_temp:    float = 4.0
+
     # CLIP
     lit_ckpt: str | None = None    # ViT checkpoint to lock as the image tower (LiT)
 

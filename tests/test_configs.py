@@ -26,7 +26,8 @@ FIXTURE = json.loads((ROOT / "tests/fixtures/vit_run_configs.json").read_text())
 MACHINE_FIELDS = {"checkpoint_dir", "log_dir", "num_workers"}
 # Fields added after some runs were trained; older checkpoints lack them and
 # trained with these values.
-LATER_DEFAULTS = {"muon_momentum": 0.95, "adamw_eps": 1e-8}
+LATER_DEFAULTS = {"muon_momentum": 0.95, "adamw_eps": 1e-8,
+                  "distill_teacher": None, "distill_alpha": 0.5, "distill_temp": 4.0}
 
 
 def _build(config: Path, *extra: str):
@@ -44,9 +45,15 @@ def test_config_reproduces_trained_run(name):
     assert got == want
 
 
-def test_every_vit_config_has_a_fixture():
+def test_every_trained_run_has_a_config():
     names = {p.stem for p in (ROOT / "configs/vit").glob("*.yaml")}
-    assert names == set(FIXTURE)
+    assert set(FIXTURE) <= names
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / "configs/vit").glob("*.yaml")), ids=lambda p: p.stem)
+def test_every_vit_config_builds(path):
+    _, model_cfg, train_cfg = _build(path)
+    assert train_cfg.checkpoint_dir == load_yaml(path)["checkpoint_dir"]
 
 
 @pytest.mark.parametrize("path", sorted((ROOT / "configs/clip").glob("*.yaml")), ids=lambda p: p.stem)

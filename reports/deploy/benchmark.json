@@ -1,0 +1,58 @@
+{
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logical_cpus": 4,
+    "torch_threads": 4,
+    "gpu": null,
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "torch": "2.14.1+cpu"
+  },
+  "checkpoint": "checkpoints/muon_m090_s42/vit_best.pt",
+  "threads": 4,
+  "results": [
+    {
+      "name": "PyTorch eager fp32",
+      "device": "cpu",
+      "size_mb": 10.37,
+      "accuracy": 94.65,
+      "p50_ms": 7.671,
+      "p95_ms": 29.993,
+      "p99_ms": 36.093,
+      "batch": 64,
+      "throughput_ips": 360.6
+    },
+    {
+      "name": "TorchScript fp32",
+      "device": "cpu",
+      "size_mb": 10.56,
+      "accuracy": 94.65,
+      "p50_ms": 6.693,
+      "p95_ms": 20.449,
+      "p99_ms": 27.248,
+      "batch": 64,
+      "throughput_ips": 318.5
+    },
+    {
+      "name": "ONNX Runtime fp32",
+      "device": "cpu",
+      "size_mb": 10.52,
+      "accuracy": 94.65,
+      "p50_ms": 5.804,
+      "p95_ms": 8.292,
+      "p99_ms": 10.323,
+      "batch": 64,
+      "throughput_ips": 265.0
+    },
+    {
+      "name": "ONNX Runtime int8",
+      "device": "cpu",
+      "size_mb": 2.86,
+      "accuracy": 94.54,
+      "p50_ms": 2.974,
+      "p95_ms": 11.526,
+      "p99_ms": 16.714,
+      "batch": 64,
+      "throughput_ips": 474.2
+    }
+  ]
+}

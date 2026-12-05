@@ -60,6 +60,27 @@ Protocol and caveats: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md). Reports: [
 
 ---
 
+## Deploy: export, quantize, serve
+
+```powershell
+# 1. Export to ONNX fp32, ONNX int8 and TorchScript; fails if any export drifts from PyTorch
+python export_model.py --ckpt checkpoints/muon_m090_s42/vit_best.pt --out_dir exports/muon_m090
+
+# 2. Accuracy, size and p50/p95/p99 latency of every format (add --cuda for the GPU)
+python benchmark_inference.py --export_dir exports/muon_m090 --ckpt checkpoints/muon_m090_s42/vit_best.pt --cuda
+
+# 3. Serve the int8 model (ONNX Runtime + FastAPI, no PyTorch) and load-test it
+docker build -t nanovision --build-arg MODEL_DIR=exports/muon_m090 .
+docker run --rm -p 8000:8000 nanovision
+curl -F "files=@cat.png" http://localhost:8000/predict
+python load_test.py --url http://localhost:8000 --requests 2000 --concurrency 1 8
+```
+
+- **Preprocessing lives inside the exported graph.** The model takes raw `uint8` RGB images and normalises them itself, so a client can't send the wrong mean/std or channel order.
+- **Parity is checked, not assumed.** fp32 exports must match PyTorch within 1e-3 on 1,000 real test images with identical predictions; int8 must agree with fp32 on at least 99% of them. CI runs the same checks on small models.
+- **Measured on the modern ViT (muon_m090_s42), CPU, 10,000 test images:** int8 is 3.6× smaller (2.9 MB vs 10.5 MB) and loses 0.11 points of accuracy (94.54% vs 94.65%). Latency tables: `reports/deploy/`.
+- The service exposes `/predict` (multipart images, any size, top-k probabilities), `/health` and `/metrics` (request count, model-time p50/p95/p99).
+
 ## Architecture
 
 ### Vision Transformer (ViT)

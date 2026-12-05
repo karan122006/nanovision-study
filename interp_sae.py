@@ -35,8 +35,12 @@ import torch
 
 from nanovision.data.dataset import CIFAR10_CLASSES, load_cifar10
 from nanovision.interp import (
-    ablate_features, cache_residuals, feature_class_stats, feature_grid,
-    image_feature_acts, train_sae,
+    ablate_features,
+    cache_residuals,
+    feature_class_stats,
+    feature_grid,
+    image_feature_acts,
+    train_sae,
 )
 from nanovision.utils.checkpoint import load_vit_from_checkpoint
 from nanovision.utils.seed import set_seed

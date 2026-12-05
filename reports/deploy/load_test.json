@@ -1,0 +1,28 @@
+[
+  {
+    "concurrency": 1,
+    "requests": 1000,
+    "ok": 1000,
+    "errors": 0,
+    "accuracy": 95.0,
+    "p50_ms": 10.09,
+    "p95_ms": 25.64,
+    "p99_ms": 31.37,
+    "throughput_rps": 82.2,
+    "server_model_p50_ms": 3.698,
+    "server_model_p95_ms": 9.75
+  },
+  {
+    "concurrency": 8,
+    "requests": 1000,
+    "ok": 1000,
+    "errors": 0,
+    "accuracy": 95.0,
+    "p50_ms": 39.93,
+    "p95_ms": 88.41,
+    "p99_ms": 113.74,
+    "throughput_rps": 172.2,
+    "server_model_p50_ms": 4.551,
+    "server_model_p95_ms": 13.674
+  }
+]

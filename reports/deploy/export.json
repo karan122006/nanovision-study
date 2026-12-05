@@ -1,0 +1,35 @@
+{
+  "checkpoint": "checkpoints/muon_m090_s42/vit_best.pt",
+  "epoch": 97,
+  "parity_images": "cifar10_test",
+  "n_parity_images": 1000,
+  "tolerances": {
+    "fp32_max_abs_diff": 0.001,
+    "int8_min_top1_agreement": 0.99
+  },
+  "parity": [
+    {
+      "name": "onnx_fp32",
+      "max_abs_diff": 0.00030553340911865234,
+      "top1_agreement": 1.0,
+      "passed": true
+    },
+    {
+      "name": "torchscript_fp32",
+      "max_abs_diff": 0.0,
+      "top1_agreement": 1.0,
+      "passed": true
+    },
+    {
+      "name": "onnx_int8",
+      "max_abs_diff": 0.36684656143188477,
+      "top1_agreement": 0.998,
+      "passed": true
+    }
+  ],
+  "files": {
+    "model.onnx": 11028667,
+    "model.int8.onnx": 2996425,
+    "model.ts": 11073875
+  }
+}

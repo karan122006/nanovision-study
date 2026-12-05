@@ -1,0 +1,10 @@
+# Forge V2 recipes together: Muon momentum 0.80 and AdamW epsilon 1e-7.
+recipe: modern
+optimizer: muon
+muon_momentum: 0.80
+adamw_eps: 1.0e-7
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/muon_forge_s42

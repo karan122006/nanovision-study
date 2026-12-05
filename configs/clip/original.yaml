@@ -1,0 +1,6 @@
+# Original CLIP recipe: tiny preset, InfoNCE with class-aware positives, AdamW, 50 epochs.
+preset: tiny
+loss: infonce
+device: cuda
+seed: 42
+checkpoint_dir: checkpoints/clip_original_s42

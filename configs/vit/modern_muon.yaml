@@ -1,0 +1,8 @@
+# Modern recipe with Muon on transformer-block weights (momentum 0.95, AdamW eps 1e-8).
+recipe: modern
+optimizer: muon
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/muon_s42

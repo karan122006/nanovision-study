@@ -23,10 +23,13 @@ The index stores:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import torch
 import torch.nn.functional as F
+
+if TYPE_CHECKING:
+    import nanovision.model.clip
 
 
 # ---------------------------------------------------------------------------

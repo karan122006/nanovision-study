@@ -1,5 +1,7 @@
 # NanoVision: ViT + CLIP from Scratch
 
+[![CI](https://github.com/karan122006/nanovision-study/actions/workflows/ci.yml/badge.svg)](https://github.com/karan122006/nanovision-study/actions/workflows/ci.yml)
+
 A complete, production-grade implementation of two foundational vision models built entirely from scratch using only PyTorch, NumPy, and Pillow — no torchvision dependency.
 
 | Model | Task | Architecture |

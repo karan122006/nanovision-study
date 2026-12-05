@@ -1,0 +1,9 @@
+# Forge V2 recipe: modern + Muon with momentum 0.80.
+recipe: modern
+optimizer: muon
+muon_momentum: 0.80
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/muon_m080_s42

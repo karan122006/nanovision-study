@@ -1,0 +1,9 @@
+# Forge V2 recipe: modern + Muon with AdamW epsilon 1e-7.
+recipe: modern
+optimizer: muon
+adamw_eps: 1.0e-7
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/muon_eps1e7_s42

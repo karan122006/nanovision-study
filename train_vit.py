@@ -29,16 +29,19 @@ Upgraded recipes (see docs/UPGRADES.md):
 from __future__ import annotations
 
 import argparse
+
 import torch
 
-from nanovision.model.config import ViTConfig, TrainConfig
-from nanovision.model.vit import ViT
 from nanovision.data.dataset import create_classification_dataloaders
+from nanovision.model.config import TrainConfig, ViTConfig
+from nanovision.model.vit import ViT
 from nanovision.training.trainer import ViTTrainer
+from nanovision.utils.run_config import parse_with_config
 from nanovision.utils.seed import set_seed
+from nanovision.utils.tracking import RunTracker
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="Train a Vision Transformer on CIFAR-10.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
@@ -94,15 +97,15 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--checkpoint_dir", default="checkpoints")
     p.add_argument("--log_dir",        default="logs/vit")
 
-    return p.parse_args()
+    p.add_argument("--tracker", choices=["files", "mlflow", "none"], default="files",
+                   help="'files' writes run.json + metrics.jsonl into checkpoint_dir; "
+                        "'mlflow' also logs to MLflow (pip install mlflow)")
+
+    return parse_with_config(p, argv)
 
 
-def main() -> None:
-    args = parse_args()
-
-    set_seed(args.seed, deterministic=args.deterministic)
-    print(f"Seed: {args.seed} (deterministic={args.deterministic})")
-
+def build_configs(args: argparse.Namespace) -> tuple[ViTConfig, TrainConfig]:
+    """Turn parsed CLI/config-file arguments into model and training configs."""
     # Model config
     preset_fn = {
         "tiny": ViTConfig.tiny, "small": ViTConfig.small, "base": ViTConfig.base,
@@ -127,7 +130,6 @@ def main() -> None:
     # Train config
     train_cfg = (TrainConfig.vit_cifar10_modern() if args.recipe == "modern"
                  else TrainConfig.vit_cifar10())
-    print(f"Recipe: {args.recipe} | preset: {preset}")
     overrides = {
         "max_epochs": args.max_epochs,
         "batch_size": args.batch_size,
@@ -151,7 +153,18 @@ def main() -> None:
             setattr(train_cfg, k, v)
     if args.amp:
         train_cfg.use_amp, train_cfg.dtype = True, "bfloat16"
+    return model_cfg, train_cfg
 
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+
+    set_seed(args.seed, deterministic=args.deterministic)
+    print(f"Seed: {args.seed} (deterministic={args.deterministic})")
+
+    model_cfg, train_cfg = build_configs(args)
+    preset = args.preset or ("tiny_modern" if args.recipe == "modern" else "tiny")
+    print(f"Recipe: {args.recipe} | preset: {preset}")
     print(model_cfg)
     print(train_cfg)
 
@@ -172,12 +185,15 @@ def main() -> None:
     model = ViT(model_cfg)
 
     # Trainer
+    tracker = RunTracker(train_cfg.checkpoint_dir, backend=args.tracker)
+    tracker.log_run(args, model=model_cfg, train=train_cfg)
     trainer = ViTTrainer(
         model=model,
         train_loader=train_loader,
         test_loader=test_loader,
         cfg=train_cfg,
         device=device,
+        tracker=tracker,
     )
     trainer.train(resume_from=args.resume)
 

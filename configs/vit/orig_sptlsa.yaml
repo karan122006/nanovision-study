@@ -1,0 +1,8 @@
+# Original recipe + Shifted Patch Tokenization and Locality Self-Attention.
+recipe: original
+tokenizer: spt
+lsa: "on"
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/orig_sptlsa_s42

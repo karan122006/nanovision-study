@@ -3,10 +3,12 @@ torch>=2.0.0
 numpy>=1.24
 pillow>=9.0
 tqdm>=4.65
+pyyaml>=6.0
 
 # Development / testing
 pytest>=7.4
 pytest-cov
 
 # Optional: experiment tracking
+# mlflow>=2.10
 # tensorboard>=2.13

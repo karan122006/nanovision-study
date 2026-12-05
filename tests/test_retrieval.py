@@ -9,11 +9,9 @@ from __future__ import annotations
 import pytest
 import torch
 import torch.nn.functional as F
-import numpy as np
 
 from nanovision.retrieval.index import EmbeddingIndex, RetrievalResult
-from nanovision.utils.metrics import accuracy, retrieval_recall, mean_average_precision
-
+from nanovision.utils.metrics import accuracy, mean_average_precision, retrieval_recall
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -18,10 +18,9 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from nanovision.model.config import ViTConfig, TextEncoderConfig, CLIPConfig
-from nanovision.model.text_encoder import ByteTokenizer, TextEncoder
 from nanovision.model.clip import CLIP
-
+from nanovision.model.config import CLIPConfig, TextEncoderConfig, ViTConfig
+from nanovision.model.text_encoder import ByteTokenizer, TextEncoder
 
 # ---------------------------------------------------------------------------
 # Fixtures

@@ -11,14 +11,17 @@ every sample in the batch (not just consistent at the batch level).
 from __future__ import annotations
 
 import numpy as np
-import pytest
 import torch
 from PIL import Image
 
 from nanovision.data.augmentation import (
-    Normalize, Denormalize, ToTensor, RandomCrop, mixup_batch, _shift_hue,
+    Denormalize,
+    Normalize,
+    RandomCrop,
+    ToTensor,
+    _shift_hue,
+    mixup_batch,
 )
-
 
 # ---------------------------------------------------------------------------
 # _shift_hue — vectorised implementation must exactly match colorsys per-pixel

@@ -1,0 +1,7 @@
+# Full modern recipe: tiny_modern + RandAugment, erasing, Mixup/CutMix, smoothing, AdamW.
+recipe: modern
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/adamw_s42

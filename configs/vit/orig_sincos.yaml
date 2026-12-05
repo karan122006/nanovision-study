@@ -1,0 +1,7 @@
+# Original recipe + fixed 2-D sin-cos position embeddings (single-factor ablation).
+recipe: original
+pos_embed: sincos
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/orig_sincos_s42

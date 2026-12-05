@@ -1,0 +1,9 @@
+# Modern + Muon with momentum 0.90 (midpoint of the Forge V2 sweep).
+recipe: modern
+optimizer: muon
+muon_momentum: 0.90
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/muon_m090_s42

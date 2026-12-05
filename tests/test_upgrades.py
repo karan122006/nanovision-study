@@ -13,14 +13,18 @@ import torch.nn.functional as F
 from PIL import Image
 
 from nanovision.data.augmentation import (
-    RandAugment, RandomErasing, cifar10_strong_train_transform,
-    cutmix_batch, mix_batch,
+    RandAugment,
+    RandomErasing,
+    cifar10_strong_train_transform,
+    cutmix_batch,
+    mix_batch,
 )
 from nanovision.model.clip import CLIP
-from nanovision.model.config import CLIPConfig, ViTConfig, TextEncoderConfig, TrainConfig
-from nanovision.model.vit import ViT, ShiftedPatchTokenizer, sincos_2d_pos_embed
+from nanovision.model.config import CLIPConfig, TextEncoderConfig, TrainConfig, ViTConfig
+from nanovision.model.vit import ShiftedPatchTokenizer, ViT, sincos_2d_pos_embed
 from nanovision.training.muon import (
-    MuonWithAuxAdamW, build_muon_optimizer, zeropower_via_newtonschulz5,
+    build_muon_optimizer,
+    zeropower_via_newtonschulz5,
 )
 from nanovision.training.scheduler import set_lr
 

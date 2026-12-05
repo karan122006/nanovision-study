@@ -1,0 +1,10 @@
+# Modern architecture (tiny_modern) with the old augmentation: isolates the architecture.
+recipe: modern
+aug: standard
+mixup_alpha: 0.2
+cutmix_alpha: 0.0
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/modernarch_oldaug_s42

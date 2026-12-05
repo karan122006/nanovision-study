@@ -33,9 +33,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from nanovision.model.config import CLIPConfig
+from nanovision.model.text_encoder import ByteTokenizer, TextEncoder
 from nanovision.model.vit import ViT
-from nanovision.model.text_encoder import TextEncoder, ByteTokenizer
-
 
 # ---------------------------------------------------------------------------
 # Projection head

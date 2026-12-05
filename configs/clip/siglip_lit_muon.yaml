@@ -1,0 +1,10 @@
+# SigLIP loss + LiT (image tower locked from the best modern ViT) + Muon on the text tower.
+preset: tiny
+loss: siglip
+lit_ckpt: checkpoints/muon_s42/vit_best.pt
+optimizer: muon
+amp: true
+num_workers: 6
+device: cuda
+seed: 42
+checkpoint_dir: checkpoints/clip_siglip_lit_s42

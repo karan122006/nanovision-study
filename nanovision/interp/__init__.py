@@ -7,12 +7,17 @@ Mechanistic interpretability tools for NanoVision ViTs.
                causal feature ablations, two-model comparison
 """
 
-from nanovision.interp.sae import TopKSAE, train_sae, SAETrainResult
-from nanovision.interp.vit_hooks import residual_at, logits_from
 from nanovision.interp.analysis import (
-    images_to_tensor, cache_residuals, image_feature_acts,
-    feature_class_stats, ablate_features, feature_grid, FeatureStats,
+    FeatureStats,
+    ablate_features,
+    cache_residuals,
+    feature_class_stats,
+    feature_grid,
+    image_feature_acts,
+    images_to_tensor,
 )
+from nanovision.interp.sae import SAETrainResult, TopKSAE, train_sae
+from nanovision.interp.vit_hooks import logits_from, residual_at
 
 __all__ = [
     "TopKSAE", "train_sae", "SAETrainResult",

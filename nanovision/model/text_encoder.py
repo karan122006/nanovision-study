@@ -25,7 +25,6 @@ import torch.nn.functional as F
 
 from nanovision.model.config import TextEncoderConfig
 
-
 # ---------------------------------------------------------------------------
 # Byte-level tokenizer
 # ---------------------------------------------------------------------------
@@ -294,8 +293,6 @@ class TextEncoder(nn.Module):
         # Since all sequences are padded to the same length, we find [EOT] position
         # as the index of the EOT_ID in each row.
         eot_mask = (tokens == ByteTokenizer.EOT_ID)        # (B, T)
-        # Take the last EOT position per batch element (in case of truncation edge cases)
-        eot_pos  = eot_mask.long().cumsum(dim=1).clamp(max=1).bool()
         eot_idx  = eot_mask.float().argmax(dim=1)          # (B,) first EOT per row
 
         # Gather the [EOT] representation

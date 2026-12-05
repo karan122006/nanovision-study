@@ -23,17 +23,17 @@ from pathlib import Path
 from typing import Optional
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+from nanovision.data.augmentation import mix_batch, mixup_batch
+from nanovision.model.clip import CLIP
 from nanovision.model.config import TrainConfig
 from nanovision.model.vit import ViT
-from nanovision.model.clip import CLIP
 from nanovision.training.scheduler import get_epoch_lr, set_lr
-from nanovision.data.augmentation import mixup_batch, mix_batch
-from nanovision.utils.checkpoint import save_checkpoint, load_checkpoint
+from nanovision.utils.checkpoint import load_checkpoint, save_checkpoint
 from nanovision.utils.metrics import accuracy, retrieval_recall, retrieval_recall_class_aware
+from nanovision.utils.tracking import RunTracker
 
 
 def _get_device() -> torch.device:
@@ -101,7 +101,9 @@ class ViTTrainer:
         test_loader:  DataLoader,
         cfg:         TrainConfig,
         device:      Optional[torch.device] = None,
+        tracker:     Optional["RunTracker"] = None,
     ) -> None:
+        self.tracker      = tracker
         self.model        = model
         self.train_loader = train_loader
         self.test_loader  = test_loader
@@ -281,6 +283,9 @@ class ViTTrainer:
                     self.writer.add_scalar("val/top1_acc", top1,       step)
                     self.writer.add_scalar("val/top5_acc", top5,       step)
                     self.writer.add_scalar("train/lr",     lr,         step)
+                if self.tracker:
+                    self.tracker.log_metrics(epoch + 1, train_loss=train_loss, val_loss=val_loss,
+                                             top1=top1, top5=top5, lr=lr, epoch_seconds=dt)
 
                 if top1 > self.best_acc:
                     self.best_acc = top1
@@ -310,6 +315,9 @@ class ViTTrainer:
         print(f"ViT training complete. Best top-1 accuracy: {self.best_acc:.2f}%")
         if self.writer:
             self.writer.close()
+        if self.tracker:
+            self.tracker.log_summary(best_top1=self.best_acc)
+            self.tracker.close()
 
 
 # ---------------------------------------------------------------------------
@@ -331,7 +339,9 @@ class CLIPTrainer:
         test_loader:  DataLoader,
         cfg:         TrainConfig,
         device:      Optional[torch.device] = None,
+        tracker:     Optional["RunTracker"] = None,
     ) -> None:
+        self.tracker      = tracker
         self.model        = model
         self.train_loader = train_loader
         self.test_loader  = test_loader
@@ -525,6 +535,9 @@ class CLIPTrainer:
                     self.writer.add_scalar("eval/zs_acc",       zs_acc,         step)
                     for k, v in retrieval.items():
                         self.writer.add_scalar(f"eval/{k}", v, step)
+                if self.tracker:
+                    self.tracker.log_metrics(epoch + 1, train_loss=train_loss, temperature=mean_temp,
+                                             zs_acc=zs_acc, lr=lr, epoch_seconds=dt, **retrieval)
 
                 if zs_acc > self.best_zs_acc:
                     self.best_zs_acc = zs_acc
@@ -541,3 +554,6 @@ class CLIPTrainer:
         print(f"CLIP training complete. Best zero-shot accuracy: {self.best_zs_acc:.2f}%")
         if self.writer:
             self.writer.close()
+        if self.tracker:
+            self.tracker.log_summary(best_zs_acc=self.best_zs_acc)
+            self.tracker.close()

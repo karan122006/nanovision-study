@@ -25,14 +25,12 @@ Opt-in small-data upgrades (ViTConfig fields; defaults = original ViT):
 from __future__ import annotations
 
 import math
-from typing import Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from nanovision.model.config import ViTConfig
-
 
 # ---------------------------------------------------------------------------
 # Stochastic depth (DropPath)

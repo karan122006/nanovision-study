@@ -28,16 +28,19 @@ from __future__ import annotations
 
 import argparse
 import math
+
 import torch
 
-from nanovision.model.config import CLIPConfig, TrainConfig
-from nanovision.model.clip import CLIP
 from nanovision.data.dataset import create_clip_dataloaders
+from nanovision.model.clip import CLIP
+from nanovision.model.config import CLIPConfig, TrainConfig
 from nanovision.training.trainer import CLIPTrainer
+from nanovision.utils.run_config import parse_with_config
 from nanovision.utils.seed import set_seed
+from nanovision.utils.tracking import RunTracker
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="Train CLIP on CIFAR-10 image-text pairs.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
@@ -82,11 +85,15 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--muon_momentum", type=float, default=None)
     p.add_argument("--adamw_eps", type=float, default=None)
 
-    return p.parse_args()
+    p.add_argument("--tracker", choices=["files", "mlflow", "none"], default="files",
+                   help="'files' writes run.json + metrics.jsonl into checkpoint_dir; "
+                        "'mlflow' also logs to MLflow (pip install mlflow)")
+
+    return parse_with_config(p, argv)
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
 
     set_seed(args.seed, deterministic=args.deterministic)
     print(f"Seed: {args.seed} (deterministic={args.deterministic})")
@@ -155,12 +162,15 @@ def main() -> None:
         model.lock_vision_tower()
         n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
         print(f"LiT: vision tower frozen; {n_train / 1e6:.2f}M trainable params")
+    tracker = RunTracker(train_cfg.checkpoint_dir, backend=args.tracker)
+    tracker.log_run(args, model=clip_cfg, train=train_cfg)
     trainer = CLIPTrainer(
         model=model,
         train_loader=train_loader,
         test_loader=test_loader,
         cfg=train_cfg,
         device=device,
+        tracker=tracker,
     )
     trainer.train(resume_from=args.resume)
 

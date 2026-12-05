@@ -1,0 +1,7 @@
+# Original recipe + global average pooling (single-factor ablation).
+recipe: original
+pool: gap
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/orig_gap_s42

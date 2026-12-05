@@ -13,8 +13,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from nanovision.model.config import ViTConfig
-from nanovision.model.vit import ViT, PatchEmbedding, SelfAttention, Block, drop_path
-
+from nanovision.model.vit import Block, PatchEmbedding, SelfAttention, ViT, drop_path
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -205,7 +204,6 @@ class TestNonCausalAttention:
 class TestDropPath:
     def test_identity_at_eval(self):
         x  = torch.randn(4, 65, 48)
-        dp = torch.nn.Module()
         out = drop_path(x, drop_prob=0.5, training=False)
         assert torch.allclose(out, x)
 

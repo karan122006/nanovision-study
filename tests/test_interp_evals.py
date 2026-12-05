@@ -12,8 +12,15 @@ import torch
 
 from nanovision.evals import CORRUPTIONS, corrupt, expected_calibration_error, reliability_diagram
 from nanovision.interp import (
-    TopKSAE, ablate_features, cache_residuals, feature_class_stats,
-    image_feature_acts, images_to_tensor, logits_from, residual_at, train_sae,
+    TopKSAE,
+    ablate_features,
+    cache_residuals,
+    feature_class_stats,
+    image_feature_acts,
+    images_to_tensor,
+    logits_from,
+    residual_at,
+    train_sae,
 )
 from nanovision.model.config import TrainConfig, ViTConfig
 from nanovision.model.vit import ViT

@@ -1,0 +1,6 @@
+# Original 2021 ViT recipe: tiny preset, [CLS] pooling, learned positions, basic aug.
+recipe: original
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/original_s42

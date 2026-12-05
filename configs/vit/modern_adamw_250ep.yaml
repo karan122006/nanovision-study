@@ -1,0 +1,8 @@
+# Modern recipe with AdamW for 250 epochs: wall-clock match for Muon's 100.
+recipe: modern
+max_epochs: 250
+amp: true
+device: cuda
+num_workers: 6
+seed: 42
+checkpoint_dir: checkpoints/adamw250_s42

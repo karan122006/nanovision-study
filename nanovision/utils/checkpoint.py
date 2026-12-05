@@ -9,9 +9,15 @@ This enables exact model reconstruction without external config files.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import torch
+
+if TYPE_CHECKING:   # annotations only; the loaders import lazily to avoid cycles
+    from nanovision.model.clip import CLIP
+    from nanovision.model.cnn import BaselineCNN, CNNConfig
+    from nanovision.model.config import CLIPConfig, ViTConfig
+    from nanovision.model.vit import ViT
 
 
 def save_checkpoint(
@@ -37,7 +43,11 @@ def save_checkpoint(
         train_config: Training configuration object.
         model_type:   "vit" or "clip".
     """
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Write to a temp file, then rename: a crash or power loss mid-save leaves
+    # the previous checkpoint intact instead of a truncated .pt file.
+    tmp = path.with_name(path.name + ".tmp")
     torch.save(
         {
             "model_type":          model_type,
@@ -48,8 +58,9 @@ def save_checkpoint(
             "model_config":        config.to_dict(),
             "train_config":        train_config.to_dict(),
         },
-        path,
+        tmp,
     )
+    tmp.replace(path)
 
 
 def load_checkpoint(
@@ -85,8 +96,8 @@ def load_vit_from_checkpoint(path: str | Path) -> tuple["ViT", "ViTConfig", int]
 
 def load_clip_from_checkpoint(path: str | Path) -> tuple["CLIP", "CLIPConfig", int]:
     """Reconstruct a CLIP model entirely from a checkpoint."""
-    from nanovision.model.config import CLIPConfig
     from nanovision.model.clip import CLIP
+    from nanovision.model.config import CLIPConfig
 
     ckpt   = torch.load(path, map_location="cpu", weights_only=False)
     config = CLIPConfig.from_dict(ckpt["model_config"])

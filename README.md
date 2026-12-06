@@ -78,7 +78,17 @@ python load_test.py --url http://localhost:8000 --requests 2000 --concurrency 1 
 
 - **Preprocessing lives inside the exported graph.** The model takes raw `uint8` RGB images and normalises them itself, so a client can't send the wrong mean/std or channel order.
 - **Parity is checked, not assumed.** fp32 exports must match PyTorch within 1e-3 on 1,000 real test images with identical predictions; int8 must agree with fp32 on at least 99% of them. CI runs the same checks on small models.
-- **Measured on the modern ViT (muon_m090_s42), CPU, 10,000 test images:** int8 is 3.6× smaller (2.9 MB vs 10.5 MB) and loses 0.11 points of accuracy (94.54% vs 94.65%). Latency tables: `reports/deploy/`.
+- **Measured on the modern ViT (muon_m090_s42), laptop with RTX 4050, 10,000 test images** (full table: `reports/deploy/benchmark.md`):
+
+  | Format | Device | Size | Accuracy | p50 | p95 | Throughput (batch 64) |
+  |---|---|---|---|---|---|---|
+  | PyTorch eager fp32 | CPU | 10.4 MB | 94.65% | 13.4 ms | 34.4 ms | 240 img/s |
+  | ONNX Runtime fp32 | CPU | 10.5 MB | 94.65% | 3.7 ms | 6.3 ms | 280 img/s |
+  | **ONNX Runtime int8** | CPU | **2.9 MB** | 94.54% | **2.5 ms** | **4.4 ms** | 546 img/s |
+  | PyTorch fp32 | RTX 4050 | 10.4 MB | 94.65% | 6.9 ms | 11.2 ms | 5,290 img/s |
+  | PyTorch bf16 | RTX 4050 | 10.4 MB | 94.64% | 10.6 ms | 14.4 ms | **7,283 img/s** |
+
+  int8 on CPU gives the lowest single-image latency (5.3× faster than PyTorch eager, ahead of the GPU at batch size 1) for 0.11 points of accuracy; the GPU in bf16 is the choice for batch jobs.
 - The service exposes `/predict` (multipart images, any size, top-k probabilities), `/health` and `/metrics` (request count, model-time p50/p95/p99).
 
 ## Architecture

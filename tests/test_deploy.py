@@ -133,3 +133,24 @@ def test_service_rejects_bad_input(client):
     many = [("files", (f"{i}.png", _png(_images(1)[0]), "image/png")) for i in range(5)]
     assert client.post("/predict", files=many).status_code == 413
     assert client.get("/metrics").json()["errors"] == 2
+
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+def test_benchmark_cli_with_cuda(tmp_path, monkeypatch):
+    """Regression: building the --cuda runners moved the shared model to the GPU,
+    so the CPU variants then failed with a device mismatch."""
+    import benchmark_inference
+    from nanovision.model.config import TrainConfig
+    from nanovision.utils.checkpoint import save_checkpoint
+
+    m = _model()
+    ckpt = tmp_path / "vit.pt"
+    save_checkpoint(ckpt, m, torch.optim.AdamW(m.parameters()), 1, 0.0, m.config, TrainConfig())
+    export_all(m, tmp_path / "ex", _images(8), min_int8_agreement=0.0)
+    imgs, labels = _images(20), np.zeros(20, dtype=np.int64)
+    monkeypatch.setattr("nanovision.data.dataset.load_cifar10", lambda *a, **k: (imgs, labels))
+    benchmark_inference.main(["--export_dir", str(tmp_path / "ex"), "--ckpt", str(ckpt),
+                              "--cuda", "--iters", "5", "--out_dir", str(tmp_path / "rep")])
+    rows = json.loads((tmp_path / "rep" / "benchmark.json").read_text())["results"]
+    assert [r["device"] for r in rows].count("cuda") == 2

@@ -1,11 +1,11 @@
 {
   "hardware": {
-    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
-    "logical_cpus": 4,
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 12,
     "torch_threads": 4,
-    "gpu": null,
-    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
-    "torch": "2.14.1+cpu"
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "os": "Windows-10-10.0.26300-SP0",
+    "torch": "2.11.0+cu128"
   },
   "checkpoint": "checkpoints/muon_m090_s42/vit_best.pt",
   "threads": 4,
@@ -15,44 +15,66 @@
       "device": "cpu",
       "size_mb": 10.37,
       "accuracy": 94.65,
-      "p50_ms": 7.671,
-      "p95_ms": 29.993,
-      "p99_ms": 36.093,
+      "p50_ms": 13.41,
+      "p95_ms": 34.384,
+      "p99_ms": 39.098,
       "batch": 64,
-      "throughput_ips": 360.6
+      "throughput_ips": 239.6
     },
     {
       "name": "TorchScript fp32",
       "device": "cpu",
       "size_mb": 10.56,
       "accuracy": 94.65,
-      "p50_ms": 6.693,
-      "p95_ms": 20.449,
-      "p99_ms": 27.248,
+      "p50_ms": 6.762,
+      "p95_ms": 14.652,
+      "p99_ms": 21.032,
       "batch": 64,
-      "throughput_ips": 318.5
+      "throughput_ips": 272.1
     },
     {
       "name": "ONNX Runtime fp32",
       "device": "cpu",
       "size_mb": 10.52,
       "accuracy": 94.65,
-      "p50_ms": 5.804,
-      "p95_ms": 8.292,
-      "p99_ms": 10.323,
+      "p50_ms": 3.722,
+      "p95_ms": 6.303,
+      "p99_ms": 10.403,
       "batch": 64,
-      "throughput_ips": 265.0
+      "throughput_ips": 280.3
     },
     {
       "name": "ONNX Runtime int8",
       "device": "cpu",
       "size_mb": 2.86,
       "accuracy": 94.54,
-      "p50_ms": 2.974,
-      "p95_ms": 11.526,
-      "p99_ms": 16.714,
+      "p50_ms": 2.522,
+      "p95_ms": 4.409,
+      "p99_ms": 5.07,
       "batch": 64,
-      "throughput_ips": 474.2
+      "throughput_ips": 545.8
+    },
+    {
+      "name": "PyTorch eager fp32",
+      "device": "cuda",
+      "size_mb": 10.37,
+      "accuracy": 94.65,
+      "p50_ms": 6.878,
+      "p95_ms": 11.204,
+      "p99_ms": 14.473,
+      "batch": 64,
+      "throughput_ips": 5290.3
+    },
+    {
+      "name": "PyTorch eager bf16",
+      "device": "cuda",
+      "size_mb": 10.37,
+      "accuracy": 94.64,
+      "p50_ms": 10.635,
+      "p95_ms": 14.361,
+      "p99_ms": 16.459,
+      "batch": 64,
+      "throughput_ips": 7282.7
     }
   ]
 }

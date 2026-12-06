@@ -11,6 +11,7 @@ PyTorch model on the GPU (fp32 and bf16).
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -60,9 +61,12 @@ def main(argv: list[str] | None = None) -> None:
         ("ONNX Runtime int8", "cpu", onnx_runner(onnx_session(ex / "model.int8.onnx", args.threads)), size("model.int8.onnx")),
     ]
     if args.cuda and torch.cuda.is_available():
+        # Separate copy: torch_runner moves its module to the GPU, and the CPU
+        # variants above must keep theirs on the CPU.
+        gpu_model = InferenceModel(copy.deepcopy(model))
         variants += [
-            ("PyTorch eager fp32", "cuda", torch_runner(InferenceModel(model), "cuda"), ckpt_weights),
-            ("PyTorch eager bf16", "cuda", torch_runner(InferenceModel(model), "cuda", torch.bfloat16), ckpt_weights),
+            ("PyTorch eager fp32", "cuda", torch_runner(gpu_model, "cuda"), ckpt_weights),
+            ("PyTorch eager bf16", "cuda", torch_runner(gpu_model, "cuda", torch.bfloat16), ckpt_weights),
         ]
 
     results = []

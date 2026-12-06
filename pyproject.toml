@@ -51,7 +51,7 @@ addopts   = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-extend-exclude = [".agents", ".claude", ".claude-flow", ".swarm", "data", "checkpoints", "logs", "reports"]
+extend-exclude = [".agents", ".claude", ".claude-flow", ".swarm", "data", "checkpoints", "logs", "reports", "dist", "demo/assets"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]

@@ -64,3 +64,7 @@ CLAUDE.md
 
 # Exported inference models (rebuild with export_model.py)
 exports/
+
+# Demo assets and the Hugging Face Space bundle (rebuild with build_demo.py, scripts/package_space.py)
+demo/assets/
+dist/

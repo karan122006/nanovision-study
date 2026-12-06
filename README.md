@@ -1,64 +1,58 @@
-# NanoVision: ViT + CLIP from Scratch
+# NanoVision study: what changes inside a small ViT?
 
 [![CI](https://github.com/karan122006/nanovision-study/actions/workflows/ci.yml/badge.svg)](https://github.com/karan122006/nanovision-study/actions/workflows/ci.yml)
 
-A complete, production-grade implementation of two foundational vision models built entirely from scratch using only PyTorch, NumPy, and Pillow — no torchvision dependency.
+**Changing a Vision Transformer's architecture, not its training recipe, is what makes its internal
+features causally faithful.** In a 2.7M-parameter ViT trained from scratch on CIFAR-10, a sparse
+autoencoder's most-used features hurt their own class when removed **91%** of the time with a modern
+architecture, against **44%** for the original, with the same data, augmentation and optimizer
+(3 seeds each). No single architectural change gets there alone.
 
-| Model | Task | Architecture |
-|-------|------|-------------|
-| **ViT** | Image classification | Vision Transformer (Dosovitskiy et al., 2021) |
-| **CLIP** | Contrastive vision-language | Radford et al., 2021 |
+![Faithfulness by architecture change](docs/img/faithfulness.png)
 
-Both models are trained on CIFAR-10 and evaluated with a full metrics suite including per-class accuracy, zero-shot classification, and cross-modal retrieval (R@1/R@5/R@10).
+**Try it:** `python build_demo.py && python demo/app.py` opens a demo that runs this test live on
+any image: for each of the two models, the features behind its prediction, where on the image they
+fire, and what happens to the prediction when each one is removed.
 
-> **Credits.** The base implementation is **NanoVision by Zayaan** (MIT licence,
-> see [`LICENSE`](LICENSE)). This fork by Karan adds a 2026 training study on top
-> of it; everything below this box that is marked *new* is that work.
-
-## New in this fork: what changes inside a small ViT?
-
-A controlled study of a 2.7M-parameter ViT trained from scratch on CIFAR-10,
-asking which change actually matters (architecture, augmentation or
-optimizer) and how it changes the model internally, not only its accuracy.
+## Results
 
 | Finding | Evidence |
 | --- | --- |
-| **Architecture drives accuracy and makes SAE features causally faithful.** | SPT + LSA, average pooling, sin-cos positions and drop-path take top-1 from 79.71 ± 0.11% to 90.34 ± 0.06% (3 seeds). Ablating a causally effective sparse-autoencoder feature hurts its own preferred class 91% of the time (39/43) vs 44% (17/39) for the original architecture. |
-| **No single part does it; average pooling does nothing for faithfulness.** | One-change-at-a-time ablations, 3 seeds each: sin-cos 65%, SPT + LSA 63%, drop-path 75%, average pooling 37% (original 44%). |
-| **Strong augmentation drives robustness and makes models underconfident.** | +10.5 points under Gaussian noise at equal epochs; ECE rises from ~2% to ~17%; one fitted temperature brings it back to ~1%. 95.07% top-1 with longer training. |
-| **Muon's advantage over AdamW is compute.** | Muon wins at equal epochs (94.31% vs 91.09%), AdamW wins at equal wall-clock time (95.07%). Single seed. |
+| **Architecture drives accuracy and makes SAE features causally faithful.** | SPT + LSA, average pooling, sin-cos positions and drop-path take top-1 from 79.71 ± 0.11% to 90.34 ± 0.06% (3 seeds). Faithful features: 91% (39/43) vs 44% (17/39). |
+| **No single part does it; average pooling does nothing for faithfulness.** | One change at a time, 3 seeds each: sin-cos 65%, SPT + LSA 63%, drop-path 75%, average pooling 37% (original 44%). |
+| **The difference shows on single images too.** | On 200 test images (seed-42 models), 80% of each image's six most active features are faithful in the modern model vs 57% in the original, and removing one lowers its class's probability 5× more (3.3 vs 0.6 points). Computed by `build_demo.py`. |
+| **Strong augmentation drives robustness and makes models underconfident.** | +10.5 points under Gaussian noise at equal epochs; ECE rises from ~2% to ~17%; one fitted temperature brings it back to ~1%. |
+| **Muon's advantage over AdamW is compute.** | Muon wins at equal epochs (94.31% vs 91.09%); AdamW wins at equal wall-clock time (95.07%). Lowering Muon momentum to 0.90 (as in MiniMax's Forge V2) adds ~0.3 points, within seed noise. |
+| **For one-image requests, int8 on a CPU beats the GPU.** | ONNX Runtime int8: 2.5 ms p50, 3.6× smaller, −0.11 points. RTX 4050 bf16: 7,283 img/s for batches. |
 
-What was added (all from scratch, still only PyTorch + NumPy + Pillow):
+Method, protocol and caveats: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md). All reports: [`reports/`](reports/).
 
-- Opt-in modern recipe: Shifted Patch Tokenization, Locality Self-Attention, average / sequence pooling, 2-D sin-cos positions, CCT conv tokenizer, RandAugment, CutMix, random erasing (`train_vit.py --recipe modern`; one-factor flags `--pool`, `--tokenizer`, `--pos_embed`, `--lsa`). See [`docs/UPGRADES.md`](docs/UPGRADES.md).
-- Muon optimizer ([`nanovision/training/muon.py`](nanovision/training/muon.py)), SigLIP loss and LiT for the CLIP model.
-- TopK sparse-autoencoder interpretability study with causal feature ablations ([`interp_sae.py`](interp_sae.py), [`nanovision/interp/`](nanovision/interp/)), pooled across seeds by [`aggregate_interp.py`](aggregate_interp.py).
-- Robustness and calibration harness: CIFAR-10-C-style corruptions, ECE, reliability diagrams, temperature scaling ([`evaluate_robustness.py`](evaluate_robustness.py)).
-- Resumable seed-replication runner ([`scripts/run_seeds.ps1`](scripts/run_seeds.ps1)) and 216 tests.
+## What's in this repository
 
-Protocol and caveats: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md). Reports: [`reports/`](reports/).
+All from scratch in PyTorch, NumPy and Pillow (no torchvision, no timm):
 
-> **Audit disclosure.** This repository underwent a correctness and
-> evaluation-integrity audit (see [`AUDIT.md`](AUDIT.md)) that found and
-> fixed a real retrieval-evaluation bug, a real crash in two entry-point
-> scripts, upgraded Mixup to per-sample lambda, added reproducibility
-> (seeding), and corrected two unverified accuracy claims. Every number
-> below is reproducible by a single command — see [`RESULTS.md`](RESULTS.md).
-> Architecture/dataset/epoch details are in [`MODEL_CARD.md`](MODEL_CARD.md).
+- **Models and training:** ViT and CLIP, with an opt-in modern recipe (Shifted Patch Tokenization, Locality Self-Attention, average/sequence pooling, 2-D sin-cos positions, CCT tokenizer, RandAugment, CutMix, random erasing), the Muon optimizer, SigLIP, LiT and knowledge distillation. See [`docs/UPGRADES.md`](docs/UPGRADES.md).
+- **Interpretability:** TopK sparse autoencoders on the residual stream with causal feature ablations ([`interp_sae.py`](interp_sae.py), [`nanovision/interp/`](nanovision/interp/)), pooled across seeds with Wilson intervals ([`aggregate_interp.py`](aggregate_interp.py)).
+- **Robustness and calibration:** CIFAR-10-C-style corruptions, ECE, reliability diagrams and temperature scaling ([`evaluate_robustness.py`](evaluate_robustness.py)).
+- **Reproducibility:** one YAML config per experiment ([`configs/`](configs/)), checked by a test against the settings stored in each trained checkpoint; every run records its arguments, git commit and metrics; checkpoints are written atomically and runs resume after interruption.
+- **Deployment:** ONNX/TorchScript export with parity checks, int8 quantization, a latency benchmark, a FastAPI service with a Dockerfile, and a load tester (below).
+- **Engineering:** 270+ tests and ruff lint in GitHub Actions on Python 3.10 and 3.12.
 
-> **Upgrades (opt-in).** `python train_vit.py --recipe modern` trains the
-> same-size ViT with Shifted Patch Tokenization, Locality Self-Attention,
-> average pooling, sin-cos positions and RandAugment/CutMix/Mixup;
-> `--optimizer muon` swaps AdamW for Muon; `train_clip.py --loss siglip
-> --lit_ckpt ...` adds SigLIP and LiT. The original recipe is still the
-> default. See [`docs/UPGRADES.md`](docs/UPGRADES.md).
->
-> **Interpretability + robustness study.** `interp_sae.py` trains sparse
-> autoencoders on a ViT's residual stream and tests features causally by
-> ablation; `evaluate_robustness.py` measures corruption robustness and
-> calibration across seeds. Protocol: [`docs/INTERP_EVALS.md`](docs/INTERP_EVALS.md).
+## Reproduce
 
----
+```powershell
+python prepare_data.py                                         # CIFAR-10, MD5-checked
+python train_vit.py --config configs/vit/original.yaml         # any file in configs/vit
+powershell -ExecutionPolicy Bypass -File scripts\run_seeds.ps1  # the 3-seed architecture study
+python aggregate_interp.py reports/interp_seeds                 # the headline table
+```
+
+> **Credits.** The base implementation is **NanoVision by Zayaan** (MIT licence, see
+> [`LICENSE`](LICENSE)): the original ViT and CLIP models, training loop and data pipeline.
+> This fork by Karan adds the study, the interpretability and robustness tooling, the
+> deployment path and the engineering around them. An earlier audit of the base code is
+> in [`AUDIT.md`](AUDIT.md); the original results are in [`RESULTS.md`](RESULTS.md) and
+> [`MODEL_CARD.md`](MODEL_CARD.md).
 
 ## Deploy: export, quantize, serve
 
@@ -90,6 +84,12 @@ python load_test.py --url http://localhost:8000 --requests 2000 --concurrency 1 
 
   int8 on CPU gives the lowest single-image latency (5.3× faster than PyTorch eager, ahead of the GPU at batch size 1) for 0.11 points of accuracy; the GPU in bf16 is the choice for batch jobs.
 - The service exposes `/predict` (multipart images, any size, top-k probabilities), `/health` and `/metrics` (request count, model-time p50/p95/p99).
+
+---
+
+# Base implementation (NanoVision by Zayaan)
+
+The sections below document the original codebase this study builds on.
 
 ## Architecture
 

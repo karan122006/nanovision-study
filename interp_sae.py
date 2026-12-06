@@ -144,9 +144,10 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
                            + [f"{v:.2f}" for v in d.tolist()])
 
     g = args.grid_features
-    feature_grid(ev_imgs, ev_lab, stats, top[:g], CIFAR10_CLASSES, out / "grid_most_used.png")
-    sel_rank = stats.selectivity.masked_fill(~stats.alive, -1).topk(min(g, len(alive))).indices.tolist()
-    feature_grid(ev_imgs, ev_lab, stats, sel_rank, CIFAR10_CLASSES, out / "grid_most_selective.png")
+    if g > 0:   # --grid_features 0 skips the image grids (e.g. for many checkpoints)
+        feature_grid(ev_imgs, ev_lab, stats, top[:g], CIFAR10_CLASSES, out / "grid_most_used.png")
+        sel_rank = stats.selectivity.masked_fill(~stats.alive, -1).topk(min(g, len(alive))).indices.tolist()
+        feature_grid(ev_imgs, ev_lab, stats, sel_rank, CIFAR10_CLASSES, out / "grid_most_selective.png")
 
     metrics = {
         "label": label, "checkpoint": ckpt, "epoch": epoch, "layer": layer,

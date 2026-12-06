@@ -1,0 +1,7 @@
+# CIFAR-100 replication (C6): original architecture and recipe.
+dataset: cifar100
+recipe: original
+device: cuda
+num_workers: 6
+seed: 0
+checkpoint_dir: checkpoints/c100_original_s0

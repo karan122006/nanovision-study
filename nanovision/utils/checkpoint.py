@@ -82,6 +82,12 @@ def load_checkpoint(
     return ckpt.get("epoch", 0)
 
 
+def checkpoint_dataset(path: str | Path) -> str:
+    """The dataset a checkpoint was trained on ("cifar10" for older checkpoints)."""
+    ckpt = torch.load(path, map_location="cpu", weights_only=False)
+    return (ckpt.get("train_config") or {}).get("dataset", "cifar10")
+
+
 def load_vit_from_checkpoint(path: str | Path) -> tuple["ViT", "ViTConfig", int]:
     """Reconstruct a ViT model entirely from a checkpoint."""
     from nanovision.model.config import ViTConfig

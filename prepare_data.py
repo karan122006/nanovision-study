@@ -84,12 +84,45 @@ def download_cifar10(data_dir: Path) -> None:
     print("  python train_clip.py  --data_dir data")
 
 
+CIFAR100_URL = "https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz"
+CIFAR100_MD5 = "eb9058c3a382ffc7106e4002c42a8d85"
+
+
+def download_cifar100(data_dir: Path) -> None:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    tar_path = data_dir / "cifar-100-python.tar.gz"
+    if tar_path.exists() and _md5(tar_path) == CIFAR100_MD5:
+        print(f"Archive already present and verified: {tar_path}")
+    else:
+        print(f"Downloading CIFAR-100 from {CIFAR100_URL}")
+        with _TqdmProgress(unit="B", unit_scale=True, miniters=1, desc="cifar-100") as t:
+            urllib.request.urlretrieve(CIFAR100_URL, tar_path, reporthook=t.update_to)
+        actual = _md5(tar_path)
+        if actual != CIFAR100_MD5:
+            raise RuntimeError(f"MD5 mismatch: expected {CIFAR100_MD5}, got {actual}. "
+                               "Delete the file and re-run (or resume it with curl -C -).")
+        print("Download verified.")
+    out = data_dir / "cifar-100-python"
+    if not out.exists():
+        with tarfile.open(tar_path, "r:gz") as tar:
+            tar.extractall(data_dir)
+    missing = [f for f in ("train", "test", "meta") if not (out / f).exists()]
+    if missing:
+        raise RuntimeError(f"Extraction incomplete. Missing files: {missing}")
+    print(f"\nCIFAR-100 ready at {out}: 50,000 train / 10,000 test images, 100 classes.")
+    print("  python train_vit.py --config configs/vit/c100_original_s42.yaml")
+
+
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Download and prepare CIFAR-10.")
+    p = argparse.ArgumentParser(description="Download and prepare CIFAR-10 or CIFAR-100.")
     p.add_argument("--data_dir", default="data", help="Root data directory.")
+    p.add_argument("--dataset", choices=["cifar10", "cifar100"], default="cifar10")
     return p.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
-    download_cifar10(Path(args.data_dir))
+    if args.dataset == "cifar100":
+        download_cifar100(Path(args.data_dir))
+    else:
+        download_cifar10(Path(args.data_dir))

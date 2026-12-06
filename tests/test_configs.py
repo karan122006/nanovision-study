@@ -27,7 +27,8 @@ MACHINE_FIELDS = {"checkpoint_dir", "log_dir", "num_workers"}
 # Fields added after some runs were trained; older checkpoints lack them and
 # trained with these values.
 LATER_DEFAULTS = {"muon_momentum": 0.95, "adamw_eps": 1e-8,
-                  "distill_teacher": None, "distill_alpha": 0.5, "distill_temp": 4.0}
+                  "distill_teacher": None, "distill_alpha": 0.5, "distill_temp": 4.0,
+                  "dataset": "cifar10", "shortcut": None}
 
 
 def _build(config: Path, *extra: str):

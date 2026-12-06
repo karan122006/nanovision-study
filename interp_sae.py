@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from nanovision.data.dataset import CIFAR10_CLASSES, load_cifar10
+from nanovision.data.dataset import class_names, load_images
 from nanovision.interp import (
     ablate_features,
     cache_residuals,
@@ -42,7 +42,7 @@ from nanovision.interp import (
     image_feature_acts,
     train_sae,
 )
-from nanovision.utils.checkpoint import load_vit_from_checkpoint
+from nanovision.utils.checkpoint import checkpoint_dataset, load_vit_from_checkpoint
 from nanovision.utils.seed import set_seed
 
 
@@ -111,7 +111,7 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
     print(f"  SAE: FVE {res.fve:.3f} | MSE {res.mse:.4f} | dead(held-out) {res.dead_frac:.1%}")
 
     acts = image_feature_acts(model, sae, ev_imgs, layer, device)
-    stats = feature_class_stats(acts, ev_lab)
+    stats = feature_class_stats(acts, ev_lab, n_classes=cfg.n_classes)
     summ = stats.summary()
     print(f"  features: alive {summ['alive_on_eval']}/{n_feat} | "
           f"selectivity median {summ['selectivity_median']:.2f} | "
@@ -123,8 +123,8 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
     rng = random.Random(args.seed)
     pool = [f for f in alive if f not in set(top)]
     rand = rng.sample(pool, min(args.ablate_random, len(pool)))
-    ab_top = ablate_features(model, sae, ev_imgs, ev_lab, layer, top, device)
-    ab_rand = ablate_features(model, sae, ev_imgs, ev_lab, layer, rand, device)
+    ab_top = ablate_features(model, sae, ev_imgs, ev_lab, layer, top, device, n_classes=cfg.n_classes)
+    ab_rand = ablate_features(model, sae, ev_imgs, ev_lab, layer, rand, device, n_classes=cfg.n_classes)
     s_top = _ablation_summary(ab_top, stats.top_class)
     s_rand = _ablation_summary(ab_rand, stats.top_class)
     print(f"  ablation (most-used {len(top)}): hurt>=1pp {s_top.get('frac_hurt_any_class_ge_1pp', 0):.0%}, "
@@ -134,20 +134,20 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
     with open(out / "ablations.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["set", "feature", "top_class", "selectivity", "purity16", "freq",
-                    "overall_delta_pp"] + [f"delta_{c}" for c in CIFAR10_CLASSES])
+                    "overall_delta_pp"] + [f"delta_{c}" for c in args.class_names])
         for name, ab in (("most_used", ab_top), ("random", ab_rand)):
             for j, fe in enumerate(ab["features"]):
                 d = ab["delta_pp"][j]
-                w.writerow([name, fe, CIFAR10_CLASSES[int(stats.top_class[fe])],
+                w.writerow([name, fe, args.class_names[int(stats.top_class[fe])],
                             f"{stats.selectivity[fe]:.3f}", f"{stats.purity16[fe]:.3f}",
                             f"{stats.freq[fe]:.3f}", f"{d.mean():.2f}"]
                            + [f"{v:.2f}" for v in d.tolist()])
 
     g = args.grid_features
     if g > 0:   # --grid_features 0 skips the image grids (e.g. for many checkpoints)
-        feature_grid(ev_imgs, ev_lab, stats, top[:g], CIFAR10_CLASSES, out / "grid_most_used.png")
+        feature_grid(ev_imgs, ev_lab, stats, top[:g], args.class_names, out / "grid_most_used.png")
         sel_rank = stats.selectivity.masked_fill(~stats.alive, -1).topk(min(g, len(alive))).indices.tolist()
-        feature_grid(ev_imgs, ev_lab, stats, sel_rank, CIFAR10_CLASSES, out / "grid_most_selective.png")
+        feature_grid(ev_imgs, ev_lab, stats, sel_rank, args.class_names, out / "grid_most_selective.png")
 
     metrics = {
         "label": label, "checkpoint": ckpt, "epoch": epoch, "layer": layer,
@@ -219,8 +219,13 @@ def main() -> None:
         raise SystemExit("--labels must have one name per --ckpt")
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
 
-    tr_imgs, _ = load_cifar10(args.data_dir, "train")
-    ev_imgs, ev_lab = load_cifar10(args.data_dir, "test")
+    datasets = {checkpoint_dataset(c) for c in args.ckpt}
+    if len(datasets) > 1:
+        raise SystemExit(f"checkpoints were trained on different datasets: {sorted(datasets)}")
+    args.dataset = datasets.pop()
+    args.class_names = class_names(args.dataset, args.data_dir)
+    tr_imgs, _ = load_images(args.dataset, args.data_dir, "train")
+    ev_imgs, ev_lab = load_images(args.dataset, args.data_dir, "test")
     rng = np.random.default_rng(args.seed)
     tr_imgs = tr_imgs[rng.permutation(len(tr_imgs))[: args.n_train_images]]
     ev_idx = rng.permutation(len(ev_imgs))[: args.n_eval]

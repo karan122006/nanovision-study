@@ -1,0 +1,8 @@
+# Shortcut audit (C5): original architecture trained with a planted cue, a 4x4
+# magenta square in the bottom-right corner of 95% of airplane training images.
+recipe: original
+shortcut: "target=0,frac=0.95,size=4,color=255-0-255,corner=br"
+device: cuda
+num_workers: 6
+seed: 1
+checkpoint_dir: checkpoints/sc_original_s1

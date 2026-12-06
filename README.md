@@ -36,7 +36,7 @@ All from scratch in PyTorch, NumPy and Pillow (no torchvision, no timm):
 - **Robustness and calibration:** CIFAR-10-C-style corruptions, ECE, reliability diagrams and temperature scaling ([`evaluate_robustness.py`](evaluate_robustness.py)).
 - **Reproducibility:** one YAML config per experiment ([`configs/`](configs/)), checked by a test against the settings stored in each trained checkpoint; every run records its arguments, git commit and metrics; checkpoints are written atomically and runs resume after interruption.
 - **Deployment:** ONNX/TorchScript export with parity checks, int8 quantization, a latency benchmark, a FastAPI service with a Dockerfile, and a load tester (below).
-- **Engineering:** 270+ tests and ruff lint in GitHub Actions on Python 3.10 and 3.12.
+- **Engineering:** 290 tests and ruff lint in GitHub Actions on Python 3.10 and 3.12.
 
 ## Reproduce
 

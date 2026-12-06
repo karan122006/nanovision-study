@@ -29,7 +29,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from nanovision.data.dataset import load_cifar10
+from nanovision.data.dataset import load_images
 from nanovision.evals import CORRUPTIONS, corrupt, expected_calibration_error, reliability_diagram
 from nanovision.interp.analysis import images_to_tensor
 
@@ -109,7 +109,12 @@ def main() -> None:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    imgs, y = load_cifar10(args.data_dir, "test")
+    from nanovision.utils.checkpoint import checkpoint_dataset
+    datasets = {checkpoint_dataset(c) for c in args.ckpt}
+    if len(datasets) > 1:
+        raise SystemExit(f"checkpoints were trained on different datasets: {sorted(datasets)}")
+    dataset = datasets.pop()
+    imgs, y = load_images(dataset, args.data_dir, "test")
     imgs, y = imgs[: args.n_eval], torch.as_tensor(y[: args.n_eval])
     models = [(l, c, load_classifier(c).to(device)) for l, c in zip(labels, args.ckpt)]
 
@@ -195,7 +200,7 @@ def main() -> None:
     L = list(agg)
     lines = [
         "# Robustness and calibration", "",
-        f"{len(imgs)} CIFAR-10 test images; corruptions {', '.join(args.corruptions)} at "
+        f"{len(imgs)} {dataset.upper().replace('CIFAR', 'CIFAR-')} test images; corruptions {', '.join(args.corruptions)} at "
         f"severities {args.severities} (CIFAR-10-C-style, regenerated; see "
         "nanovision/evals/corruptions.py). Mean ± std over seeds where a label has several checkpoints.",
         "", "| Metric | " + " | ".join(f"{l} (n={agg[l]['n_seeds']})" for l in L) + " |",

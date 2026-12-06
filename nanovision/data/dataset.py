@@ -111,6 +111,45 @@ def load_cifar10(
 
 
 # ---------------------------------------------------------------------------
+# CIFAR-100 and dataset dispatch
+# ---------------------------------------------------------------------------
+
+DATASETS = ("cifar10", "cifar100")
+
+
+def load_cifar100(data_dir: str | Path, split: str = "train") -> tuple[np.ndarray, np.ndarray]:
+    """CIFAR-100 (fine labels, 0-99) from cifar-100-python/{train,test}."""
+    if split not in ("train", "test"):
+        raise ValueError(f"split must be 'train' or 'test', got {split!r}")
+    with open(Path(data_dir) / "cifar-100-python" / split, "rb") as f:
+        d = pickle.load(f, encoding="bytes")
+    imgs = d[b"data"].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1)
+    return imgs, np.array(d[b"fine_labels"], dtype=np.int64)
+
+
+def load_images(dataset: str, data_dir: str | Path, split: str = "train") -> tuple[np.ndarray, np.ndarray]:
+    if dataset == "cifar10":
+        return load_cifar10(data_dir, split)
+    if dataset == "cifar100":
+        return load_cifar100(data_dir, split)
+    raise ValueError(f"dataset must be one of {DATASETS}, got {dataset!r}")
+
+
+def num_classes(dataset: str) -> int:
+    return {"cifar10": 10, "cifar100": 100}[dataset]
+
+
+def class_names(dataset: str, data_dir: str | Path = "data") -> list[str]:
+    if dataset == "cifar10":
+        return list(CIFAR10_CLASSES)
+    meta = Path(data_dir) / "cifar-100-python" / "meta"
+    if meta.exists():
+        with open(meta, "rb") as f:
+            return [n.decode() for n in pickle.load(f, encoding="bytes")[b"fine_label_names"]]
+    return [f"class_{i}" for i in range(num_classes(dataset))]
+
+
+# ---------------------------------------------------------------------------
 # CIFAR-10 classification dataset
 # ---------------------------------------------------------------------------
 
@@ -132,13 +171,19 @@ class CIFAR10Dataset(Dataset):
         data_dir:  str | Path,
         split:     str = "train",
         transform: Optional[Callable] = None,
+        images:    Optional[np.ndarray] = None,
+        labels:    Optional[np.ndarray] = None,
+        dataset:   str = "cifar10",
     ) -> None:
         self.split    = split
-        self.images, self.labels = load_cifar10(data_dir, split)
+        if images is not None and labels is not None:
+            self.images, self.labels = images, labels
+        else:
+            self.images, self.labels = load_images(dataset, data_dir, split)
         self.transform = transform or (
             cifar10_train_transform() if split == "train" else cifar10_val_transform()
         )
-        self.classes = CIFAR10_CLASSES
+        self.classes = class_names(dataset, data_dir)
 
     def __len__(self) -> int:
         return len(self.labels)
@@ -260,6 +305,9 @@ def create_classification_dataloaders(
     num_workers: int = 0,
     augment:     bool = True,
     aug:         str = "standard",
+    dataset:     str = "cifar10",
+    shortcut:    Optional[str] = None,
+    seed:        int = 0,
 ) -> tuple[DataLoader, DataLoader]:
     """
     Create train and test DataLoaders for CIFAR-10 classification.
@@ -277,9 +325,19 @@ def create_classification_dataloaders(
         train_tf = cifar10_strong_train_transform()
     else:
         train_tf = cifar10_train_transform()
-    train_ds = CIFAR10Dataset(data_dir, split="train", transform=train_tf)
-    test_ds  = CIFAR10Dataset(data_dir, split="test",
-                              transform=cifar10_val_transform())
+    # dataset="cifar100" uses the CIFAR-10 normalisation constants (close, and it
+    # keeps every exported model's built-in preprocessing identical).
+    tr_imgs, tr_lab = load_images(dataset, data_dir, "train")
+    if shortcut:
+        from nanovision.data.shortcut import Shortcut
+        sc = Shortcut.parse(shortcut)
+        tr_imgs, mask = sc.poison(tr_imgs, tr_lab, seed=seed)
+        print(f"Shortcut planted: {sc.spec()} on {int(mask.sum())} training images "
+              f"(test set stays clean)")
+    train_ds = CIFAR10Dataset(data_dir, split="train", transform=train_tf,
+                              images=tr_imgs, labels=tr_lab, dataset=dataset)
+    test_ds  = CIFAR10Dataset(data_dir, split="test", transform=cifar10_val_transform(),
+                              dataset=dataset)
 
     common = dict(
         batch_size=batch_size,

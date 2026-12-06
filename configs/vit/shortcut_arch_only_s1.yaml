@@ -1,0 +1,11 @@
+# Shortcut audit (C5): modern architecture, old augmentation, same planted cue.
+recipe: modern
+aug: standard
+mixup_alpha: 0.2
+cutmix_alpha: 0.0
+amp: true
+shortcut: "target=0,frac=0.95,size=4,color=255-0-255,corner=br"
+device: cuda
+num_workers: 6
+seed: 1
+checkpoint_dir: checkpoints/sc_arch_only_s1

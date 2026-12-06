@@ -415,6 +415,10 @@ class TrainConfig:
     distill_alpha:   float = 0.5
     distill_temp:    float = 4.0
 
+    # Data
+    dataset:  str = "cifar10"            # "cifar10" | "cifar100"
+    shortcut: str | None = None          # planted-cue spec (nanovision/data/shortcut.py), None = clean
+
     # CLIP
     lit_ckpt: str | None = None    # ViT checkpoint to lock as the image tower (LiT)
 

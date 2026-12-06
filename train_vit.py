@@ -55,6 +55,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Model preset (default: 'tiny' for --recipe original, "
                         "'tiny_modern' for --recipe modern)")
     p.add_argument("--data_dir",    default="data")
+    p.add_argument("--dataset",     choices=["cifar10", "cifar100"], default=None)
+    p.add_argument("--shortcut",    default=None,
+                   help="Plant a shortcut in the training set, e.g. "
+                        "'target=0,frac=0.95,size=4,color=255-0-255,corner=br' (test set stays clean)")
     p.add_argument("--device",      default=None, help="cuda / cpu / mps (default: auto)")
     p.add_argument("--resume",      default=None, help="Path to checkpoint to resume from")
     p.add_argument("--seed",        type=int, default=42,
@@ -150,6 +154,8 @@ def build_configs(args: argparse.Namespace) -> tuple[ViTConfig, TrainConfig]:
         "muon_lr":      args.muon_lr,
         "muon_momentum": args.muon_momentum,
         "adamw_eps":    args.adamw_eps,
+        "dataset":      args.dataset,
+        "shortcut":     args.shortcut,
         "distill_teacher": args.teacher,
         "distill_alpha": args.distill_alpha,
         "distill_temp": args.distill_temp,
@@ -162,6 +168,8 @@ def build_configs(args: argparse.Namespace) -> tuple[ViTConfig, TrainConfig]:
             setattr(train_cfg, k, v)
     if args.amp:
         train_cfg.use_amp, train_cfg.dtype = True, "bfloat16"
+    from nanovision.data.dataset import num_classes
+    model_cfg.n_classes = num_classes(train_cfg.dataset)
     return model_cfg, train_cfg
 
 
@@ -187,6 +195,9 @@ def main(argv: list[str] | None = None) -> None:
         num_workers=train_cfg.num_workers,
         augment=train_cfg.use_augmentation,
         aug=train_cfg.aug,
+        dataset=train_cfg.dataset,
+        shortcut=train_cfg.shortcut,
+        seed=args.seed,
     )
     print(f"Train: {len(train_loader.dataset):,} images | Test: {len(test_loader.dataset):,} images")
 

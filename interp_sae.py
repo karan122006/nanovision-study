@@ -69,6 +69,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--ablate_top", type=int, default=48, help="Most-used features to ablate")
     p.add_argument("--ablate_random", type=int, default=48, help="Random alive features (control)")
     p.add_argument("--grid_features", type=int, default=20)
+    p.add_argument("--holdout", action="store_true",
+                   help="Split the eval images in two disjoint halves: label and select features "
+                        "(preferred class, most-used) on one, measure ablations on the other, so "
+                        "chance patterns in one sample can't inflate the match")
     return p.parse_args()
 
 
@@ -110,8 +114,15 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
     del X
     print(f"  SAE: FVE {res.fve:.3f} | MSE {res.mse:.4f} | dead(held-out) {res.dead_frac:.1%}")
 
-    acts = image_feature_acts(model, sae, ev_imgs, layer, device)
-    stats = feature_class_stats(acts, ev_lab, n_classes=cfg.n_classes)
+    if args.holdout:
+        half = np.random.default_rng(args.seed + 1).permutation(len(ev_imgs))
+        sel_idx, abl_idx = np.sort(half[: len(half) // 2]), np.sort(half[len(half) // 2:])
+    else:
+        sel_idx = abl_idx = np.arange(len(ev_imgs))
+    st_imgs, st_lab = ev_imgs[sel_idx], ev_lab[sel_idx]       # labelling and selection
+    ab_imgs, ab_lab = ev_imgs[abl_idx], ev_lab[abl_idx]       # measuring ablations
+    acts = image_feature_acts(model, sae, st_imgs, layer, device)
+    stats = feature_class_stats(acts, st_lab, n_classes=cfg.n_classes)
     summ = stats.summary()
     print(f"  features: alive {summ['alive_on_eval']}/{n_feat} | "
           f"selectivity median {summ['selectivity_median']:.2f} | "
@@ -123,8 +134,8 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
     rng = random.Random(args.seed)
     pool = [f for f in alive if f not in set(top)]
     rand = rng.sample(pool, min(args.ablate_random, len(pool)))
-    ab_top = ablate_features(model, sae, ev_imgs, ev_lab, layer, top, device, n_classes=cfg.n_classes)
-    ab_rand = ablate_features(model, sae, ev_imgs, ev_lab, layer, rand, device, n_classes=cfg.n_classes)
+    ab_top = ablate_features(model, sae, ab_imgs, ab_lab, layer, top, device, n_classes=cfg.n_classes)
+    ab_rand = ablate_features(model, sae, ab_imgs, ab_lab, layer, rand, device, n_classes=cfg.n_classes)
     s_top = _ablation_summary(ab_top, stats.top_class)
     s_rand = _ablation_summary(ab_rand, stats.top_class)
     print(f"  ablation (most-used {len(top)}): hurt>=1pp {s_top.get('frac_hurt_any_class_ge_1pp', 0):.0%}, "
@@ -145,9 +156,9 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
 
     g = args.grid_features
     if g > 0:   # --grid_features 0 skips the image grids (e.g. for many checkpoints)
-        feature_grid(ev_imgs, ev_lab, stats, top[:g], args.class_names, out / "grid_most_used.png")
+        feature_grid(st_imgs, st_lab, stats, top[:g], args.class_names, out / "grid_most_used.png")
         sel_rank = stats.selectivity.masked_fill(~stats.alive, -1).topk(min(g, len(alive))).indices.tolist()
-        feature_grid(ev_imgs, ev_lab, stats, sel_rank, args.class_names, out / "grid_most_selective.png")
+        feature_grid(st_imgs, st_lab, stats, sel_rank, args.class_names, out / "grid_most_selective.png")
 
     metrics = {
         "label": label, "checkpoint": ckpt, "epoch": epoch, "layer": layer,
@@ -156,6 +167,8 @@ def run_one(ckpt: str, label: str, args, tr_imgs, ev_imgs, ev_lab, device) -> di
         "sae": {"n_features": n_feat, "k": args.k, "fve": res.fve, "mse": res.mse,
                 "dead_heldout_frac": res.dead_frac},
         "features": summ, "ablation_most_used": s_top, "ablation_random": s_rand,
+        "holdout": bool(args.holdout), "n_select_images": int(len(sel_idx)),
+        "n_ablate_images": int(len(abl_idx)),
         "seconds": round(time.perf_counter() - t0, 1),
     }
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
@@ -183,8 +196,11 @@ def write_report(results: list[dict], args, path: Path) -> None:
         f"Block {', '.join(str(r['layer']) for r in results)} output (0-indexed, "
         f"of {', '.join(str(r['n_layers']) for r in results)} blocks), TopK SAE with {args.expansion}x expansion, "
         f"k={args.k}, trained on {args.n_train_images} train images x "
-        f"{args.tokens_per_image} tokens; statistics and ablations on {args.n_eval} test images. "
-        f"Seed {args.seed}.", "",
+        f"{args.tokens_per_image} tokens; "
+        + (f"features labelled and selected on {args.n_eval // 2} test images and ablations measured on "
+           f"the other {args.n_eval - args.n_eval // 2} (--holdout). " if args.holdout else
+           f"statistics and ablations on the same {args.n_eval} test images. ")
+        + f"Seed {args.seed}.", "",
         "| Metric | " + " | ".join(r["label"] for r in results) + " |",
         "| --- |" + " --- |" * len(results),
         row("Clean accuracy on eval images (%)", lambda r: r["clean_acc_eval"], "{:.2f}"),

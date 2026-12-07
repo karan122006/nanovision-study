@@ -188,6 +188,19 @@ def test_interp_sae_cli(tiny_setup):
     assert (out / "comparison.md").exists() and (out / "a" / "grid_most_used.png").exists()
 
 
+def test_interp_sae_holdout_uses_disjoint_halves(tiny_setup):
+    root, ckpts = tiny_setup
+    out = root / "interp_holdout"
+    _run([str(ROOT / "interp_sae.py"), "--ckpt", ckpts[0], "--labels", "a",
+          "--data_dir", str(root / "data"), "--out_dir", str(out), "--device", "cpu",
+          "--n_train_images", "100", "--tokens_per_image", "8", "--n_eval", "60",
+          "--expansion", "2", "--k", "4", "--epochs", "2", "--holdout",
+          "--ablate_top", "3", "--ablate_random", "3", "--grid_features", "0"], ROOT)
+    r = json.loads((out / "a" / "metrics.json").read_text())
+    assert r["holdout"] and r["n_select_images"] == 30 and r["n_ablate_images"] == 30
+    assert "--holdout" in (out / "comparison.md").read_text()
+
+
 def test_robustness_cli(tiny_setup):
     root, ckpts = tiny_setup
     out = root / "rob"

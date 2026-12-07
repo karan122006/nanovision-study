@@ -60,7 +60,7 @@ def per_image_faithfulness(model, sae, layer: int, meta: dict, imgs: np.ndarray,
     }
 
 
-def build(out: Path, data_dir: str, models=DEFAULT_MODELS, aggregate="reports/interp_seeds/aggregate.json",
+def build(out: Path, data_dir: str, models=DEFAULT_MODELS, aggregate="reports/interp_seeds_holdout/aggregate.json",
           device: str = "cpu") -> None:
     out.mkdir(parents=True, exist_ok=True)
     imgs, labels = eval_images(data_dir)

@@ -115,8 +115,8 @@ INTRO = """
 Two Vision Transformers trained on CIFAR-10 with **the same data, augmentation and optimizer**; only
 the architecture differs. A sparse autoencoder splits each model's internal activations into
 features. A feature is **faithful** when removing it from the network hurts the class it fires for.
-Across three seeds, the modern architecture's most-used features are faithful **91%** of the time;
-the original's, **44%**. Pick an image to see this on one example.
+Across three seeds, the modern architecture's most-used features are faithful **88%** of the time;
+the original's, **40%** (held out). Pick an image to see this on one example.
 """
 
 with gr.Blocks(title="NanoVision: inside a small ViT") as demo:

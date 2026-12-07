@@ -32,7 +32,7 @@ def main(src: str = "reports/interp_seeds/aggregate.json", out: str = "docs/img/
     ax.set_yticks(y, [n for n, _ in rows])
     ax.set_xlim(0, 100)
     ax.set_xlabel("Of the most-used SAE features whose removal changes accuracy, % that hurt their own class (95% CI)", fontsize=8.5)
-    ax.set_title("Architecture, not training recipe, makes a small ViT's features faithful (3 seeds)",
+    ax.set_title("Architecture, not training recipe, makes a small ViT's features faithful (3 seeds, held-out)",
                  fontsize=10.5, loc="left")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

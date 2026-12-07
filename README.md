@@ -19,6 +19,8 @@ fire, and what happens to the prediction when each one is removed.
 | Finding | Evidence |
 | --- | --- |
 | **Architecture drives accuracy and makes SAE features causally faithful.** | SPT + LSA, average pooling, sin-cos positions and drop-path take top-1 from 79.71 ± 0.11% to 90.34 ± 0.06% (3 seeds). Faithful features: 91% (39/43) vs 44% (17/39). |
+| **It replicates on CIFAR-100.** | With a class-count-independent measure (where a feature's own class ranks among all classes hurt by removing it; 0 = most hurt, 0.5 = chance): modern 0.31 vs original 0.46 on CIFAR-100, 0.22 vs 0.39 on CIFAR-10 (3 seeds each, [`faithfulness_classfree.py`](faithfulness_classfree.py)). The modern model is also 14 points more accurate (68.0% vs 54.1%) and calibrated out of the box (ECE 2.3% vs 8.4%). |
+| **It isn't just accuracy.** | At matched accuracy (~80%), the modern model's features are 77% faithful (epochs 30–40) vs 52% for the original (epochs 90–100); the original never exceeds 71% at any epoch ([`plot_faithfulness_over_training.py`](plot_faithfulness_over_training.py)). |
 | **No single part does it; average pooling does nothing for faithfulness.** | One change at a time, 3 seeds each: sin-cos 65%, SPT + LSA 63%, drop-path 75%, average pooling 37% (original 44%). |
 | **The difference shows on single images too.** | On 200 test images (seed-42 models), 80% of each image's six most active features are faithful in the modern model vs 57% in the original, and removing one lowers its class's probability 5× more (3.3 vs 0.6 points). Computed by `build_demo.py`. |
 | **Strong augmentation drives robustness and makes models underconfident.** | +10.5 points under Gaussian noise at equal epochs; ECE rises from ~2% to ~17%; one fitted temperature brings it back to ~1%. |

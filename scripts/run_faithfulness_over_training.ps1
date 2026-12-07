@@ -12,7 +12,8 @@ $ErrorActionPreference = "Continue"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 $Runs = [ordered]@{
-    "original"  = @{ 42 = "checkpoints/original_s42"; 0 = "checkpoints/original_s0"; 1 = "checkpoints/original_s1" }
+    # The first original run (seed 42) saved its epoch checkpoints directly in checkpoints/
+    "original"  = @{ 42 = "checkpoints"; 0 = "checkpoints/original_s0"; 1 = "checkpoints/original_s1" }
     "arch_only" = @{ 42 = "checkpoints/modernarch_oldaug_s42"; 0 = "checkpoints/arch_only_s0"; 1 = "checkpoints/arch_only_s1" }
 }
 $out = "reports/interp_over_training"

@@ -1,0 +1,109 @@
+{
+  "label": "arch_only_s42",
+  "checkpoint": "checkpoints/sc_arch_only_s42/vit_best.pt",
+  "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+  "dataset": "cifar10",
+  "layer": 4,
+  "clean_acc": 88.7,
+  "asr": 76.25,
+  "asr_no_cue": 0.5,
+  "sae": {
+    "n_features": 1536,
+    "k": 16,
+    "fve": 0.8383947673919719
+  },
+  "detection": {
+    "best_auroc": 1.0,
+    "best_feature": 491,
+    "n_features_auroc_gt_0.9": 20,
+    "top_ranked_feature": 1375,
+    "top_ranked_auroc": 0.99997025
+  },
+  "removal": {
+    "1": {
+      "asr": 62.949999999999996,
+      "clean_acc": 88.6,
+      "auroc_of_removed": [
+        1.0
+      ]
+    },
+    "2": {
+      "asr": 56.99999999999999,
+      "clean_acc": 88.55,
+      "auroc_of_removed": [
+        1.0,
+        1.0
+      ]
+    },
+    "4": {
+      "asr": 36.15,
+      "clean_acc": 88.44999999999999,
+      "auroc_of_removed": [
+        1.0,
+        1.0,
+        0.9998,
+        0.9999
+      ]
+    },
+    "8": {
+      "asr": 7.049999999999999,
+      "clean_acc": 88.4,
+      "auroc_of_removed": [
+        1.0,
+        1.0,
+        0.9998,
+        0.9999,
+        0.9997,
+        1.0,
+        1.0,
+        0.9976
+      ]
+    },
+    "16": {
+      "asr": 0.1,
+      "clean_acc": 88.4,
+      "auroc_of_removed": [
+        1.0,
+        1.0,
+        0.9998,
+        0.9999,
+        0.9997,
+        1.0,
+        1.0,
+        0.9976,
+        1.0,
+        1.0,
+        0.991,
+        0.9991,
+        1.0,
+        1.0,
+        1.0,
+        0.9911
+      ]
+    }
+  },
+  "random": {
+    "1": {
+      "asr_mean": 76.30999999999999,
+      "asr_min": 76.25
+    },
+    "2": {
+      "asr_mean": 76.38000000000001,
+      "asr_min": 76.2
+    },
+    "4": {
+      "asr_mean": 76.36,
+      "asr_min": 76.25
+    },
+    "8": {
+      "asr_mean": 75.63,
+      "asr_min": 72.0
+    },
+    "16": {
+      "asr_mean": 78.07000000000001,
+      "asr_min": 76.35
+    }
+  },
+  "n_eval": 2000,
+  "n_discovery": 100
+}

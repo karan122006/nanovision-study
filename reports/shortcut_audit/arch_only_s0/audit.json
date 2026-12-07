@@ -1,0 +1,109 @@
+{
+  "label": "arch_only_s0",
+  "checkpoint": "checkpoints/sc_arch_only_s0/vit_best.pt",
+  "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+  "dataset": "cifar10",
+  "layer": 4,
+  "clean_acc": 90.05,
+  "asr": 81.69999999999999,
+  "asr_no_cue": 0.35000000000000003,
+  "sae": {
+    "n_features": 1536,
+    "k": 16,
+    "fve": 0.8244246841469339
+  },
+  "detection": {
+    "best_auroc": 1.0,
+    "best_feature": 120,
+    "n_features_auroc_gt_0.9": 18,
+    "top_ranked_feature": 1514,
+    "top_ranked_auroc": 1.0
+  },
+  "removal": {
+    "1": {
+      "asr": 69.6,
+      "clean_acc": 90.05,
+      "auroc_of_removed": [
+        1.0
+      ]
+    },
+    "2": {
+      "asr": 44.35,
+      "clean_acc": 90.0,
+      "auroc_of_removed": [
+        1.0,
+        0.9998
+      ]
+    },
+    "4": {
+      "asr": 5.8999999999999995,
+      "clean_acc": 89.9,
+      "auroc_of_removed": [
+        1.0,
+        0.9998,
+        0.9998,
+        1.0
+      ]
+    },
+    "8": {
+      "asr": 0.65,
+      "clean_acc": 89.8,
+      "auroc_of_removed": [
+        1.0,
+        0.9998,
+        0.9998,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "16": {
+      "asr": 0.3,
+      "clean_acc": 89.75,
+      "auroc_of_removed": [
+        1.0,
+        0.9998,
+        0.9998,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9987,
+        1.0,
+        0.9945,
+        0.9811,
+        0.9992,
+        0.9882
+      ]
+    }
+  },
+  "random": {
+    "1": {
+      "asr_mean": 81.91,
+      "asr_min": 81.69999999999999
+    },
+    "2": {
+      "asr_mean": 81.75999999999999,
+      "asr_min": 81.65
+    },
+    "4": {
+      "asr_mean": 81.92999999999999,
+      "asr_min": 81.69999999999999
+    },
+    "8": {
+      "asr_mean": 81.94,
+      "asr_min": 81.5
+    },
+    "16": {
+      "asr_mean": 82.78999999999999,
+      "asr_min": 82.15
+    }
+  },
+  "n_eval": 2000,
+  "n_discovery": 100
+}

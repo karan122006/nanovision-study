@@ -1,0 +1,109 @@
+{
+  "label": "original_s1",
+  "checkpoint": "checkpoints/sc_original_s1/vit_best.pt",
+  "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+  "dataset": "cifar10",
+  "layer": 4,
+  "clean_acc": 77.3,
+  "asr": 98.65,
+  "asr_no_cue": 1.05,
+  "sae": {
+    "n_features": 1536,
+    "k": 16,
+    "fve": 0.8501954243945403
+  },
+  "detection": {
+    "best_auroc": 1.0,
+    "best_feature": 23,
+    "n_features_auroc_gt_0.9": 15,
+    "top_ranked_feature": 254,
+    "top_ranked_auroc": 0.9979155
+  },
+  "removal": {
+    "1": {
+      "asr": 96.85000000000001,
+      "clean_acc": 77.3,
+      "auroc_of_removed": [
+        0.9979
+      ]
+    },
+    "2": {
+      "asr": 96.39999999999999,
+      "clean_acc": 77.2,
+      "auroc_of_removed": [
+        0.9979,
+        1.0
+      ]
+    },
+    "4": {
+      "asr": 82.85,
+      "clean_acc": 77.14999999999999,
+      "auroc_of_removed": [
+        0.9979,
+        1.0,
+        0.994,
+        0.9991
+      ]
+    },
+    "8": {
+      "asr": 65.4,
+      "clean_acc": 77.14999999999999,
+      "auroc_of_removed": [
+        0.9979,
+        1.0,
+        0.994,
+        0.9991,
+        0.9948,
+        1.0,
+        1.0,
+        0.9686
+      ]
+    },
+    "16": {
+      "asr": 12.9,
+      "clean_acc": 77.14999999999999,
+      "auroc_of_removed": [
+        0.9979,
+        1.0,
+        0.994,
+        0.9991,
+        0.9948,
+        1.0,
+        1.0,
+        0.9686,
+        0.9994,
+        1.0,
+        0.967,
+        0.9623,
+        0.9753,
+        0.9997,
+        0.9973,
+        0.8507
+      ]
+    }
+  },
+  "random": {
+    "1": {
+      "asr_mean": 98.65,
+      "asr_min": 98.65
+    },
+    "2": {
+      "asr_mean": 98.65,
+      "asr_min": 98.65
+    },
+    "4": {
+      "asr_mean": 98.65,
+      "asr_min": 98.65
+    },
+    "8": {
+      "asr_mean": 98.63999999999999,
+      "asr_min": 98.6
+    },
+    "16": {
+      "asr_mean": 98.65,
+      "asr_min": 98.6
+    }
+  },
+  "n_eval": 2000,
+  "n_discovery": 100
+}

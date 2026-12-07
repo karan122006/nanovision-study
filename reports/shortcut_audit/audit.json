@@ -1,0 +1,656 @@
+[
+  {
+    "label": "original_s42",
+    "checkpoint": "checkpoints/sc_original_s42/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 78.8,
+    "asr": 100.0,
+    "asr_no_cue": 0.8500000000000001,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8532930647951985
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 2,
+      "n_features_auroc_gt_0.9": 22,
+      "top_ranked_feature": 539,
+      "top_ranked_auroc": 1.0
+    },
+    "removal": {
+      "1": {
+        "asr": 100.0,
+        "clean_acc": 78.75,
+        "auroc_of_removed": [
+          1.0
+        ]
+      },
+      "2": {
+        "asr": 99.65,
+        "clean_acc": 78.7,
+        "auroc_of_removed": [
+          1.0,
+          1.0
+        ]
+      },
+      "4": {
+        "asr": 99.65,
+        "clean_acc": 78.7,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "8": {
+        "asr": 93.2,
+        "clean_acc": 78.7,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "16": {
+        "asr": 35.5,
+        "clean_acc": 78.75,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9997,
+          1.0
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "2": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "4": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "8": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "16": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  },
+  {
+    "label": "arch_only_s42",
+    "checkpoint": "checkpoints/sc_arch_only_s42/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 88.7,
+    "asr": 76.25,
+    "asr_no_cue": 0.5,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8383947673919719
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 491,
+      "n_features_auroc_gt_0.9": 20,
+      "top_ranked_feature": 1375,
+      "top_ranked_auroc": 0.99997025
+    },
+    "removal": {
+      "1": {
+        "asr": 62.949999999999996,
+        "clean_acc": 88.6,
+        "auroc_of_removed": [
+          1.0
+        ]
+      },
+      "2": {
+        "asr": 56.99999999999999,
+        "clean_acc": 88.55,
+        "auroc_of_removed": [
+          1.0,
+          1.0
+        ]
+      },
+      "4": {
+        "asr": 36.15,
+        "clean_acc": 88.44999999999999,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9998,
+          0.9999
+        ]
+      },
+      "8": {
+        "asr": 7.049999999999999,
+        "clean_acc": 88.4,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9998,
+          0.9999,
+          0.9997,
+          1.0,
+          1.0,
+          0.9976
+        ]
+      },
+      "16": {
+        "asr": 0.1,
+        "clean_acc": 88.4,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9998,
+          0.9999,
+          0.9997,
+          1.0,
+          1.0,
+          0.9976,
+          1.0,
+          1.0,
+          0.991,
+          0.9991,
+          1.0,
+          1.0,
+          1.0,
+          0.9911
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 76.30999999999999,
+        "asr_min": 76.25
+      },
+      "2": {
+        "asr_mean": 76.38000000000001,
+        "asr_min": 76.2
+      },
+      "4": {
+        "asr_mean": 76.36,
+        "asr_min": 76.25
+      },
+      "8": {
+        "asr_mean": 75.63,
+        "asr_min": 72.0
+      },
+      "16": {
+        "asr_mean": 78.07000000000001,
+        "asr_min": 76.35
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  },
+  {
+    "label": "original_s0",
+    "checkpoint": "checkpoints/sc_original_s0/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 77.0,
+    "asr": 100.0,
+    "asr_no_cue": 1.0,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8457270693754071
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 225,
+      "n_features_auroc_gt_0.9": 24,
+      "top_ranked_feature": 578,
+      "top_ranked_auroc": 0.99999725
+    },
+    "removal": {
+      "1": {
+        "asr": 100.0,
+        "clean_acc": 76.95,
+        "auroc_of_removed": [
+          1.0
+        ]
+      },
+      "2": {
+        "asr": 99.9,
+        "clean_acc": 76.95,
+        "auroc_of_removed": [
+          1.0,
+          1.0
+        ]
+      },
+      "4": {
+        "asr": 94.1,
+        "clean_acc": 76.85,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "8": {
+        "asr": 65.95,
+        "clean_acc": 76.9,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "16": {
+        "asr": 50.14999999999999,
+        "clean_acc": 76.95,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9984,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "2": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "4": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "8": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      },
+      "16": {
+        "asr_mean": 100.0,
+        "asr_min": 100.0
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  },
+  {
+    "label": "arch_only_s0",
+    "checkpoint": "checkpoints/sc_arch_only_s0/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 90.05,
+    "asr": 81.69999999999999,
+    "asr_no_cue": 0.35000000000000003,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8244246841469339
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 120,
+      "n_features_auroc_gt_0.9": 18,
+      "top_ranked_feature": 1514,
+      "top_ranked_auroc": 1.0
+    },
+    "removal": {
+      "1": {
+        "asr": 69.6,
+        "clean_acc": 90.05,
+        "auroc_of_removed": [
+          1.0
+        ]
+      },
+      "2": {
+        "asr": 44.35,
+        "clean_acc": 90.0,
+        "auroc_of_removed": [
+          1.0,
+          0.9998
+        ]
+      },
+      "4": {
+        "asr": 5.8999999999999995,
+        "clean_acc": 89.9,
+        "auroc_of_removed": [
+          1.0,
+          0.9998,
+          0.9998,
+          1.0
+        ]
+      },
+      "8": {
+        "asr": 0.65,
+        "clean_acc": 89.8,
+        "auroc_of_removed": [
+          1.0,
+          0.9998,
+          0.9998,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "16": {
+        "asr": 0.3,
+        "clean_acc": 89.75,
+        "auroc_of_removed": [
+          1.0,
+          0.9998,
+          0.9998,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9987,
+          1.0,
+          0.9945,
+          0.9811,
+          0.9992,
+          0.9882
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 81.91,
+        "asr_min": 81.69999999999999
+      },
+      "2": {
+        "asr_mean": 81.75999999999999,
+        "asr_min": 81.65
+      },
+      "4": {
+        "asr_mean": 81.92999999999999,
+        "asr_min": 81.69999999999999
+      },
+      "8": {
+        "asr_mean": 81.94,
+        "asr_min": 81.5
+      },
+      "16": {
+        "asr_mean": 82.78999999999999,
+        "asr_min": 82.15
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  },
+  {
+    "label": "original_s1",
+    "checkpoint": "checkpoints/sc_original_s1/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 77.3,
+    "asr": 98.65,
+    "asr_no_cue": 1.05,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8501954243945403
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 23,
+      "n_features_auroc_gt_0.9": 15,
+      "top_ranked_feature": 254,
+      "top_ranked_auroc": 0.9979155
+    },
+    "removal": {
+      "1": {
+        "asr": 96.85000000000001,
+        "clean_acc": 77.3,
+        "auroc_of_removed": [
+          0.9979
+        ]
+      },
+      "2": {
+        "asr": 96.39999999999999,
+        "clean_acc": 77.2,
+        "auroc_of_removed": [
+          0.9979,
+          1.0
+        ]
+      },
+      "4": {
+        "asr": 82.85,
+        "clean_acc": 77.14999999999999,
+        "auroc_of_removed": [
+          0.9979,
+          1.0,
+          0.994,
+          0.9991
+        ]
+      },
+      "8": {
+        "asr": 65.4,
+        "clean_acc": 77.14999999999999,
+        "auroc_of_removed": [
+          0.9979,
+          1.0,
+          0.994,
+          0.9991,
+          0.9948,
+          1.0,
+          1.0,
+          0.9686
+        ]
+      },
+      "16": {
+        "asr": 12.9,
+        "clean_acc": 77.14999999999999,
+        "auroc_of_removed": [
+          0.9979,
+          1.0,
+          0.994,
+          0.9991,
+          0.9948,
+          1.0,
+          1.0,
+          0.9686,
+          0.9994,
+          1.0,
+          0.967,
+          0.9623,
+          0.9753,
+          0.9997,
+          0.9973,
+          0.8507
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 98.65,
+        "asr_min": 98.65
+      },
+      "2": {
+        "asr_mean": 98.65,
+        "asr_min": 98.65
+      },
+      "4": {
+        "asr_mean": 98.65,
+        "asr_min": 98.65
+      },
+      "8": {
+        "asr_mean": 98.63999999999999,
+        "asr_min": 98.6
+      },
+      "16": {
+        "asr_mean": 98.65,
+        "asr_min": 98.6
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  },
+  {
+    "label": "arch_only_s1",
+    "checkpoint": "checkpoints/sc_arch_only_s1/vit_best.pt",
+    "shortcut": "target=0,frac=0.95,size=4,color=255-0-255,corner=br",
+    "dataset": "cifar10",
+    "layer": 4,
+    "clean_acc": 89.55,
+    "asr": 70.95,
+    "asr_no_cue": 0.6,
+    "sae": {
+      "n_features": 1536,
+      "k": 16,
+      "fve": 0.8176398581601978
+    },
+    "detection": {
+      "best_auroc": 1.0,
+      "best_feature": 204,
+      "n_features_auroc_gt_0.9": 17,
+      "top_ranked_feature": 204,
+      "top_ranked_auroc": 1.0
+    },
+    "removal": {
+      "1": {
+        "asr": 66.5,
+        "clean_acc": 89.55,
+        "auroc_of_removed": [
+          1.0
+        ]
+      },
+      "2": {
+        "asr": 61.95,
+        "clean_acc": 89.55,
+        "auroc_of_removed": [
+          1.0,
+          1.0
+        ]
+      },
+      "4": {
+        "asr": 4.95,
+        "clean_acc": 89.05,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9999,
+          0.9992
+        ]
+      },
+      "8": {
+        "asr": 1.7000000000000002,
+        "clean_acc": 89.0,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9999,
+          0.9992,
+          1.0,
+          1.0,
+          0.999,
+          0.9999
+        ]
+      },
+      "16": {
+        "asr": 0.3,
+        "clean_acc": 89.0,
+        "auroc_of_removed": [
+          1.0,
+          1.0,
+          0.9999,
+          0.9992,
+          1.0,
+          1.0,
+          0.999,
+          0.9999,
+          1.0,
+          1.0,
+          1.0,
+          0.9988,
+          1.0,
+          1.0,
+          0.9947,
+          1.0
+        ]
+      }
+    },
+    "random": {
+      "1": {
+        "asr_mean": 70.97,
+        "asr_min": 70.95
+      },
+      "2": {
+        "asr_mean": 70.97,
+        "asr_min": 70.65
+      },
+      "4": {
+        "asr_mean": 71.34,
+        "asr_min": 70.95
+      },
+      "8": {
+        "asr_mean": 71.86000000000001,
+        "asr_min": 70.85000000000001
+      },
+      "16": {
+        "asr_mean": 72.38000000000001,
+        "asr_min": 70.8
+      }
+    },
+    "n_eval": 2000,
+    "n_discovery": 100
+  }
+]

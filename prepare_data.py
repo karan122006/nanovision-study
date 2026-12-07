@@ -95,8 +95,14 @@ def download_cifar100(data_dir: Path) -> None:
         print(f"Archive already present and verified: {tar_path}")
     else:
         print(f"Downloading CIFAR-100 from {CIFAR100_URL}")
-        with _TqdmProgress(unit="B", unit_scale=True, miniters=1, desc="cifar-100") as t:
-            urllib.request.urlretrieve(CIFAR100_URL, tar_path, reporthook=t.update_to)
+        try:
+            with _TqdmProgress(unit="B", unit_scale=True, miniters=1, desc="cifar-100") as t:
+                urllib.request.urlretrieve(CIFAR100_URL, tar_path, reporthook=t.update_to)
+        except OSError as e:
+            raise SystemExit(
+                f"Download failed ({e}). Check the connection, or download it with resume support:\n"
+                f"  curl.exe -L -C - --retry 20 -o {tar_path} {CIFAR100_URL}\n"
+                f"then rerun: python prepare_data.py --dataset cifar100") from None
         actual = _md5(tar_path)
         if actual != CIFAR100_MD5:
             raise RuntimeError(f"MD5 mismatch: expected {CIFAR100_MD5}, got {actual}. "

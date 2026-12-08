@@ -22,6 +22,13 @@ from nanovision.model.vit import ViT
 def predict(model: ViT, imgs: np.ndarray, device, sae: TopKSAE | None = None,
             features: list[int] | None = None, layer: int = -2, batch: int = 256) -> np.ndarray:
     """Predicted classes, optionally with `features` removed at `layer`."""
+    return predict_probs(model, imgs, device, sae, features, layer, batch).argmax(1)
+
+
+@torch.no_grad()
+def predict_probs(model: ViT, imgs: np.ndarray, device, sae: TopKSAE | None = None,
+                  features: list[int] | None = None, layer: int = -2, batch: int = 256) -> np.ndarray:
+    """Softmax probabilities (N, C), optionally with `features` removed at `layer`."""
     model.eval()
     out = []
     W = None if sae is None else sae.W_dec * sae.scale
@@ -32,7 +39,7 @@ def predict(model: ViT, imgs: np.ndarray, device, sae: TopKSAE | None = None,
         if feats is not None:
             z = sae.encode(sae.normalise(h))[..., feats]               # (B, T, M)
             h = h - z @ W[feats]
-        out.append(logits_from(model, h, layer).argmax(-1).cpu())
+        out.append(torch.softmax(logits_from(model, h, layer).float(), -1).cpu())
     return torch.cat(out).numpy()
 
 

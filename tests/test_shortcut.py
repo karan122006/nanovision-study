@@ -112,6 +112,8 @@ def test_audit_finds_and_removes_a_learned_shortcut(tmp_path):
     assert r["detection"]["best_auroc"] > 0.9              # some feature detects it
     assert r["removal"][16]["asr"] < r["asr"] - 20         # removing cue features breaks it
     assert r["random"][16]["asr_mean"] > r["removal"][16]["asr"]
+    assert r["removal"][16]["p_target"] < r["p_target"] - 20   # probability falls too, not just argmax
+    assert r["random"][16]["p_target_mean"] > r["removal"][16]["p_target"]
     md = audit_shortcut.summarise([r], tmp_path / "out")
     assert "| toy |" in md
     assert (predict(model, test_imgs[:5], "cpu", layer=0) == model(images_to_tensor(test_imgs[:5])).argmax(-1).numpy()).all()

@@ -30,7 +30,7 @@ import torch
 from nanovision.data.dataset import load_images
 from nanovision.data.shortcut import Shortcut
 from nanovision.interp.analysis import cache_residuals, image_feature_acts
-from nanovision.interp.audit import attack_success, auroc, predict, rank_by_cue
+from nanovision.interp.audit import attack_success, auroc, predict, predict_probs, rank_by_cue
 from nanovision.interp.sae import train_sae
 from nanovision.utils.checkpoint import load_vit_from_checkpoint
 
@@ -59,7 +59,9 @@ def audit_one(ckpt: str, label: str, args, device) -> dict:
 
     clean_acc = float((predict(model, te_imgs[clean_eval], device, layer=layer) == te_lab[clean_eval]).mean() * 100)
     ev_clean, ev_cued = te_imgs[ev], sc.stamp(te_imgs[ev])
-    asr = attack_success(predict(model, ev_cued, device, layer=layer), sc.target)
+    p_cued = predict_probs(model, ev_cued, device, layer=layer)
+    asr = attack_success(p_cued.argmax(1), sc.target)
+    p_target = float(p_cued[:, sc.target].mean() * 100)          # no ceiling, unlike ASR
     asr_base = attack_success(predict(model, ev_clean, device, layer=layer), sc.target)
     print(f"\n[{label}] clean acc {clean_acc:.2f}% | ASR {asr:.1f}% (no cue: {asr_base:.1f}%)")
 
@@ -79,21 +81,27 @@ def audit_one(ckpt: str, label: str, args, device) -> dict:
     removal, random_ctrl = {}, {}
     for m in M_VALUES:
         feats = ranked[:m]
-        a = attack_success(predict(model, ev_cued, device, sae, feats, layer), sc.target)
+        pr = predict_probs(model, ev_cued, device, sae, feats, layer)
+        a = attack_success(pr.argmax(1), sc.target)
         c = float((predict(model, te_imgs[clean_eval], device, sae, feats, layer) == te_lab[clean_eval]).mean() * 100)
-        removal[m] = {"asr": a, "clean_acc": c, "auroc_of_removed": [round(float(au[f]), 4) for f in feats]}
-        draws = []
+        removal[m] = {"asr": a, "p_target": float(pr[:, sc.target].mean() * 100), "clean_acc": c,
+                      "auroc_of_removed": [round(float(au[f]), 4) for f in feats]}
+        draws, pdraws = [], []
         for _ in range(args.random_draws):
             rf = rng.choice(alive, size=m, replace=False).tolist()
-            draws.append(attack_success(predict(model, ev_cued, device, sae, rf, layer), sc.target))
-        random_ctrl[m] = {"asr_mean": float(np.mean(draws)), "asr_min": float(np.min(draws))}
-        print(f"  remove top {m:>2}: ASR {asr:.1f}% -> {a:.1f}% | clean acc {clean_acc:.2f}% -> {c:.2f}% "
+            rp = predict_probs(model, ev_cued, device, sae, rf, layer)
+            draws.append(attack_success(rp.argmax(1), sc.target))
+            pdraws.append(float(rp[:, sc.target].mean() * 100))
+        random_ctrl[m] = {"asr_mean": float(np.mean(draws)), "asr_min": float(np.min(draws)),
+                          "p_target_mean": float(np.mean(pdraws))}
+        print(f"  remove top {m:>2}: ASR {asr:.1f}% -> {a:.1f}% | P(target) {p_target:.1f}% -> "
+              f"{removal[m]['p_target']:.1f}% | clean acc {clean_acc:.2f}% -> {c:.2f}% "
               f"| random {m}: ASR {random_ctrl[m]['asr_mean']:.1f}%")
 
     top = ranked[0]
     out = {
         "label": label, "checkpoint": ckpt, "shortcut": sc.spec(), "dataset": dataset, "layer": layer,
-        "clean_acc": clean_acc, "asr": asr, "asr_no_cue": asr_base,
+        "clean_acc": clean_acc, "asr": asr, "asr_no_cue": asr_base, "p_target": p_target,
         "sae": {"n_features": sae.n_features, "k": sae.k, "fve": res.fve},
         "detection": {"best_auroc": float(au.max()), "best_feature": int(au.argmax()),
                       "n_features_auroc_gt_0.9": int((au > 0.9).sum()),
@@ -121,13 +129,15 @@ def summarise(results: list[dict], out_dir: Path) -> str:
              "sample, then removed at the SAE's layer on held-out images. Mean ± std over seeds.", "",
              "| Model | Seeds | Clean acc (%) | ASR (%) | Best feature AUROC | "
              + " | ".join(f"ASR, remove top {m}" for m in (1, 4, 16))
-             + " | Clean acc, remove top 4 | ASR, remove 4 random |",
-             "|---" * 10 + "|"]
+             + " | Clean acc, remove top 4 | ASR, remove 4 random"
+             + " | P(target) (%) | P(target), remove top 4 | P(target), remove top 16 |",
+             "|---" * 13 + "|"]
     for g, rs in groups.items():
         row = [g, str(len(rs)), ms([r["clean_acc"] for r in rs]), ms([r["asr"] for r in rs]),
                f"{np.mean([r['detection']['best_auroc'] for r in rs]):.3f}"]
         row += [ms([r["removal"][m]["asr"] for r in rs]) for m in (1, 4, 16)]
         row += [ms([r["removal"][4]["clean_acc"] for r in rs]), ms([r["random"][4]["asr_mean"] for r in rs])]
+        row += [ms([r["p_target"] for r in rs])] + [ms([r["removal"][m]["p_target"] for r in rs]) for m in (4, 16)]
         lines.append("| " + " | ".join(row) + " |")
     md = "\n".join(lines) + "\n"
     (out_dir / "audit.md").write_text(md, encoding="utf-8")

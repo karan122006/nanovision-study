@@ -36,10 +36,11 @@ foreach ($seed in @(42, 0, 1)) {
                 python -u train_vit.py @trainArgs *>&1 | Tee-Object -Append "logs\factorial\fact_${bits}_s$seed.txt"
             }
         }
-        if (Test-Path "$dir/vit_best.pt") { $C += "$dir/vit_best.pt"; $L += "fact_${bits}_s$seed" }
+        $final = if ($dir -eq "checkpoints/original_s42") { "checkpoints/vit_epoch_0100.pt" } else { "$dir/vit_epoch_0100.pt" }
+        if (Test-Path $final) { $C += $final; $L += "fact_${bits}_s$seed" }
     }
 }
-python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir reports/interp_factorial --grid_features 0
+python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir reports/interp_factorial --grid_features 0 --holdout --n_eval 10000
 python aggregate_interp.py reports/interp_factorial
 python analyze_factorial.py reports/interp_factorial
 Write-Host "`nDone. See reports\interp_factorial\factorial.md"

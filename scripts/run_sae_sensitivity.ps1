@@ -1,7 +1,9 @@
 # Is faithfulness a property of the model or of one SAE? (paper claim C3)
 #
-# Reruns the SAE study on the original and modern-architecture models (seeds 42, 0, 1)
-# varying one SAE setting at a time around the default (k=16, 8x width, layer -2, SAE seed 0):
+# Reruns the SAE study on the original and modern-architecture models (seeds 42, 0, 1;
+# final epoch-100 checkpoints; features selected and ablations measured on disjoint test
+# halves, --holdout), varying one SAE setting at a time around the default
+# (k=16, 8x width, layer -2, SAE seed 0):
 # k = 8, 32; width = 4x, 16x; layers 0-5; SAE seeds 1, 2. No training; ~66 SAE runs (~45 min).
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\run_sae_sensitivity.ps1
@@ -10,8 +12,8 @@ $ErrorActionPreference = "Continue"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $C = @(); $L = @()
 foreach ($seed in @(42, 0, 1)) {
-    $orig = "checkpoints/original_s$seed/vit_best.pt"
-    $mod = if ($seed -eq 42) { "checkpoints/modernarch_oldaug_s42/vit_best.pt" } else { "checkpoints/arch_only_s$seed/vit_best.pt" }
+    $orig = if ($seed -eq 42) { "checkpoints/vit_epoch_0100.pt" } else { "checkpoints/original_s$seed/vit_epoch_0100.pt" }
+    $mod = if ($seed -eq 42) { "checkpoints/modernarch_oldaug_s42/vit_epoch_0100.pt" } else { "checkpoints/arch_only_s$seed/vit_epoch_0100.pt" }
     $C += @($orig, $mod); $L += @("original_s$seed", "arch_only_s$seed")
 }
 $variants = [ordered]@{
@@ -22,11 +24,11 @@ $variants = [ordered]@{
     "saeseed1" = @("--seed", "1");      "saeseed2" = @("--seed", "2")
 }
 foreach ($v in $variants.Keys) {
-    $out = "reports/sae_sensitivity/$v"
+    $out = "reports/sae_sensitivity_holdout/$v"
     if (Test-Path "$out/aggregate.json") { Write-Host "[skip] $v"; continue }
     Write-Host "[run] $v"
-    python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir $out --grid_features 0 @($variants[$v])
+    python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir $out --grid_features 0 --holdout --n_eval 10000 @($variants[$v])
     python aggregate_interp.py $out
 }
-python summarize_sensitivity.py reports/sae_sensitivity reports/interp_seeds
-Write-Host "`nDone. See reports\sae_sensitivity\sensitivity.md"
+python summarize_sensitivity.py reports/sae_sensitivity_holdout reports/interp_seeds_holdout
+Write-Host "`nDone. See reports\sae_sensitivity_holdout\sensitivity.md"

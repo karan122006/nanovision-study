@@ -7,6 +7,7 @@
   "clean_acc": 78.8,
   "asr": 100.0,
   "asr_no_cue": 0.8500000000000001,
+  "p_target": 97.29463958740234,
   "sae": {
     "n_features": 1536,
     "k": 16,
@@ -22,6 +23,7 @@
   "removal": {
     "1": {
       "asr": 100.0,
+      "p_target": 90.93648529052734,
       "clean_acc": 78.75,
       "auroc_of_removed": [
         1.0
@@ -29,6 +31,7 @@
     },
     "2": {
       "asr": 99.65,
+      "p_target": 73.84358978271484,
       "clean_acc": 78.7,
       "auroc_of_removed": [
         1.0,
@@ -37,6 +40,7 @@
     },
     "4": {
       "asr": 99.65,
+      "p_target": 73.7137222290039,
       "clean_acc": 78.7,
       "auroc_of_removed": [
         1.0,
@@ -47,6 +51,7 @@
     },
     "8": {
       "asr": 93.2,
+      "p_target": 50.87314224243164,
       "clean_acc": 78.7,
       "auroc_of_removed": [
         1.0,
@@ -61,6 +66,7 @@
     },
     "16": {
       "asr": 35.5,
+      "p_target": 24.02679443359375,
       "clean_acc": 78.75,
       "auroc_of_removed": [
         1.0,
@@ -85,23 +91,28 @@
   "random": {
     "1": {
       "asr_mean": 100.0,
-      "asr_min": 100.0
+      "asr_min": 100.0,
+      "p_target_mean": 97.29467010498047
     },
     "2": {
       "asr_mean": 100.0,
-      "asr_min": 100.0
+      "asr_min": 100.0,
+      "p_target_mean": 97.29402008056641
     },
     "4": {
       "asr_mean": 100.0,
-      "asr_min": 100.0
+      "asr_min": 100.0,
+      "p_target_mean": 97.2927459716797
     },
     "8": {
       "asr_mean": 100.0,
-      "asr_min": 100.0
+      "asr_min": 100.0,
+      "p_target_mean": 97.29637756347657
     },
     "16": {
       "asr_mean": 100.0,
-      "asr_min": 100.0
+      "asr_min": 100.0,
+      "p_target_mean": 97.28195495605469
     }
   },
   "n_eval": 2000,

@@ -16,7 +16,7 @@ $Runs = [ordered]@{
     "original"  = @{ 42 = "checkpoints"; 0 = "checkpoints/original_s0"; 1 = "checkpoints/original_s1" }
     "arch_only" = @{ 42 = "checkpoints/modernarch_oldaug_s42"; 0 = "checkpoints/arch_only_s0"; 1 = "checkpoints/arch_only_s1" }
 }
-$out = "reports/interp_over_training"
+$out = "reports/interp_over_training_holdout"   # features selected / ablations measured on disjoint test halves
 foreach ($model in $Runs.Keys) {
     foreach ($seed in @(42, 0, 1)) {
         $dir = $Runs[$model][$seed]
@@ -29,7 +29,7 @@ foreach ($model in $Runs.Keys) {
         if ($C.Count -eq 0) { Write-Host "[skip] $model seed $seed (done or no checkpoints)"; continue }
         Write-Host "[run] $model seed $seed : $($C.Count) checkpoints"
         # one folder per label (<out>/<label>/metrics.json); finished labels are skipped on rerun
-        python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir $out --grid_features 0
+        python interp_sae.py --ckpt $C --labels $L --device cuda --out_dir $out --grid_features 0 --holdout --n_eval 10000
     }
 }
 python plot_faithfulness_over_training.py $out

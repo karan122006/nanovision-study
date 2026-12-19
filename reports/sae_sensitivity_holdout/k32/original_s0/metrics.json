@@ -1,0 +1,48 @@
+{
+  "label": "original_s0",
+  "checkpoint": "checkpoints/original_s0/vit_epoch_0100.pt",
+  "epoch": 100,
+  "layer": 4,
+  "n_layers": 6,
+  "d_model": 192,
+  "tokenizer": "patch",
+  "pool": "cls",
+  "clean_acc_eval": 78.86000061035156,
+  "sae": {
+    "n_features": 1536,
+    "k": 32,
+    "fve": 0.8932630652519828,
+    "mse": 0.10623421867688497,
+    "dead_heldout_frac": 0.0
+  },
+  "features": {
+    "n_features": 1536,
+    "alive_on_eval": 1536,
+    "dead_on_eval_frac": 0.0,
+    "selectivity_median": 0.47486412525177,
+    "selectivity_mean": 0.47977176308631897,
+    "class_specific_frac(sel>0.5)": 0.4231770932674408,
+    "purity16_mean": 0.3734944760799408,
+    "freq_median": 0.18080000579357147
+  },
+  "ablation_most_used": {
+    "n": 48,
+    "frac_hurt_any_class_ge_1pp": 0.5,
+    "frac_hurt_any_class_ge_5pp": 0.0416666679084301,
+    "mean_worst_class_drop_pp": -1.4504512548446655,
+    "mean_overall_drop_pp": -0.03920453414320946,
+    "hurt_class_is_preferred_class": 0.4166666567325592
+  },
+  "ablation_random": {
+    "n": 48,
+    "frac_hurt_any_class_ge_1pp": 0.0,
+    "frac_hurt_any_class_ge_5pp": 0.0,
+    "mean_worst_class_drop_pp": -0.11338559538125992,
+    "mean_overall_drop_pp": 0.001239911769516766,
+    "hurt_class_is_preferred_class": NaN
+  },
+  "holdout": true,
+  "n_select_images": 5000,
+  "n_ablate_images": 5000,
+  "seconds": 24.8
+}

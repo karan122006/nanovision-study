@@ -32,3 +32,12 @@ def test_measures_on_known_ablations(tmp_path):
     assert m["rank"] == pytest.approx((0 + 2.5 / 4) / 2)         # most hurt; tied middle
     assert fc.measures(g["random"], np.random.default_rng(0))["rank"] == pytest.approx(0.5)
     assert "| m | most-used |" in fc.report([str(tmp_path)])
+
+
+def test_seed_level_t_distribution_matches_tables():
+    import seed_level_stats as s
+    assert s.t_ppf(0.975, 4) == pytest.approx(2.776, abs=1e-3)
+    assert s.t_ppf(0.975, 30) == pytest.approx(2.042, abs=1e-3)
+    assert 2 * (1 - s.t_cdf(2.776, 4)) == pytest.approx(0.05, abs=1e-3)
+    out = s.compare([0.375, 0.353, 0.5], [0.812, 0.929, 0.889])
+    assert "difference +0.467" in out and "p = 0.0017" in out
